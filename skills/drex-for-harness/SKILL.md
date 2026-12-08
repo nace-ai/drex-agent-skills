@@ -132,6 +132,8 @@ On nonzero exit, distinguish authentication, request, and service problems from 
 
 Installing this skill does not register a callable tool, start a server, obtain credentials, or prove connectivity. Required gates must be enforced by the application or harness, not skill instructions alone.
 
+To give the agent itself Drex as MCP tools, the user connects a Nace MCP server: the remote URL `https://console.nace.ai/mcp`, or a local command, `uvx nace-mcp` (PyPI) or `npx @nace-ai/mcp`. Never `npx nace-mcp`: that npm package is an unrelated server by someone else. Adding a server changes the user's agent configuration, so do it only when asked.
+
 ### Write a client
 
 When no existing client fits and the helper cannot run inside the application, write a small client in the repository's language. It must:
