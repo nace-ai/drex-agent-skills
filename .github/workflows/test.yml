@@ -19,13 +19,16 @@ jobs:
         os:
           - ubuntu-latest
         python-version:
-          - "3.9"
           - "3.10"
           - "3.11"
           - "3.12"
           - "3.13"
           - "3.14"
         include:
+          # ubuntu-latest (26.04) has no Python 3.9 build; 24.04 still does,
+          # and the scripts promise 3.9+.
+          - os: ubuntu-24.04
+            python-version: "3.9"
           - os: macos-latest
             python-version: "3.12"
     steps:
