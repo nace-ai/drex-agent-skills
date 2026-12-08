@@ -144,8 +144,8 @@ class PluginTests(unittest.TestCase):
         for path in skills:
             self.assertNotIn("${", path.read_text(), path.name)
         self.assertIn("## Find the useful workflow", skill)
-        self.assertIn('"model": "drex-v2.0"', skill)
-        self.assertIn("reads states up to 131,072 tokens and never hands a request to another model", skill)
+        self.assertIn('"model": "drex-latest"', skill)
+        self.assertIn("A request over the limit is refused with `422`", skill)
         self.assertNotIn("8,192", skill)
         for rule in ("Send `DREX_API_KEY` only to `https://drex.nace.ai`", "Compare the response `model` with the pinned id",
                      "**A task is not a preference:**", "fails closed", "never the same result as a real rejection",

@@ -289,7 +289,7 @@ In other agents, installing the skills adds capability only. To make Drex the de
 | `insufficient credit` (402) | Top up or add a card under **Billing**. The key check still works without credit. |
 | `Drex rejected the request` (422) | The request is invalid or too long. Fix the request instead of retrying it. |
 | Rate limit (429) or unavailable (529) | Wait and retry. Lower the number of requests you send at once. |
-| `warning: drex-v2.0 answered, not the requested model` | The pinned model id is retired or mistyped. Ask the agent to list the current Drex models and pin one of them. |
+| `warning: drex-max-v1.2 answered, not the requested model` | The pinned model id is retired or mistyped. Ask the agent to use `drex-latest`, or to list the current Drex models and pin one of them. |
 | Claude Code says `Not logged in · Please run /login` | Run `/login` in Claude Code, then install again. |
 | The agent does not use Drex | Restart the agent after installing, check that the skill folders are where the agent looks for skills, or ask it to use the drex-for-harness skill by name. |
 

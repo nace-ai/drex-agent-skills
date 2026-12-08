@@ -17,7 +17,7 @@ A request names a model, a `state`, and its questions:
 
 ```json
 {
-  "model": "drex-v2.0",
+  "model": "drex-latest",
   "state": "I was charged twice for my March invoice. Please refund one charge.",
   "questions": {
     "wants_refund": {"type": "noul", "instructions": "Is the customer asking for a refund?"}
