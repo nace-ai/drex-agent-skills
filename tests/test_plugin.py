@@ -130,6 +130,11 @@ class PluginTests(unittest.TestCase):
                 self.assertIn("drex:drex-for-harness", context)
                 self.assertIn("drex:drexify", context)
 
+    def test_mcp_install_names_our_packages_never_npx_nace_mcp(self):
+        skill = (ROOT / "skills" / "drex-for-harness" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`uvx nace-mcp` (PyPI) or `npx @nace-ai/mcp`", skill)
+        self.assertIn("Never `npx nace-mcp`", skill)
+
     def test_two_automatic_skills_and_no_legacy_onboarding(self):
         skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
         self.assertEqual(skills, [ROOT / "skills/drex-for-harness/SKILL.md", ROOT / "skills/drexify/SKILL.md"])
