@@ -91,7 +91,7 @@ Keep questions and thresholds reviewable in one module. Typed output is not a tr
 
 ```json
 {
-  "model": "drex-v2.0",
+  "model": "drex-latest",
   "state": "I was charged twice for my March invoice. Please refund one charge.",
   "questions": {
     "wants_refund": {
@@ -106,12 +106,12 @@ Keep questions and thresholds reviewable in one module. Typed output is not a tr
 | --- | --- | --- |
 | Endpoint | `POST https://drex.nace.ai/v1/systemone` | `POST http://127.0.0.1:<port>/v1/systemone` |
 | Auth | `Authorization: Bearer $DREX_API_KEY` | None for the documented loopback server unless the user added auth |
-| Model | Select a supported pinned id from live docs | The loaded checkpoint; follow the selected server's contract |
-| Context | `drex-v2.0` reads states up to 131,072 tokens. Read live limits | 16,384 tokens per request by default, raisable to 131,072 for v2.0 and v1.5 |
+| Model | `drex-latest`, or a served pinned id from live docs | The loaded checkpoint; follow the selected server's contract |
+| Context | `drex-latest` (now `drex-max-v1.2`) reads up to 262,144 input tokens per request. Read live limits | 16,384 tokens per request by default, raisable to 131,072 for v2.0 and v1.5 |
 
-Hosted `model` is optional on the wire, but explicitly pin a supported model in generated clients unless the user wants a moving default. The example pins `drex-v2.0`. `drex-latest` is an alias for `drex-v2.0` and moves only on an announced date. `drex-v2.0` reads states up to 131,072 tokens and never hands a request to another model; a longer request is refused with `422`. `drex-v1.1` is retired and served by `drex-v1.5`. Any other id that starts with `drex-`, including a mistyped one, is served by the model `drex-latest` points to, without an error. Live docs are the source of truth for fields, models, and limits. Do not inherit another client's model default. These hosted limits are separate from the open weights.
+Hosted `model` is optional on the wire; send `drex-latest` in generated clients unless the user asks for a specific pinned id. The example uses `drex-latest`, an alias for `drex-max-v1.2` that moves only on an announced date. A request over the limit is refused with `422`. `drex-v1.0`, `drex-v1.1`, `drex-v1.5`, `drex-v2.0`, `drex-max`, `drex-max-v1.1`, and `drex-max-finance` are retired and answered by `drex-max-v1.2`; do not pin them. Any other id that starts with `drex-`, including a mistyped one, is served by the model `drex-latest` points to, without an error. Live docs are the source of truth for fields, models, and limits. Do not inherit another client's model default. These hosted limits are separate from the open weights.
 
-Use the backend the user selected. If none is configured and an actual call is needed, ask for hosted or self-hosted and the missing connection details. Do not ask for permission to activate the installed skill. Do not silently move a local workload to hosted inference. Keep `DREX_API_KEY` server-side or in a secret manager; never print, commit, or embed it in browser code. Never send it to another provider. Some live docs and the official SDKs show `console.nace.ai` and `NACE_API_KEY`, and their examples pin `drex-v1.0`. `console.nace.ai` serves the same API. Clients written with this skill use `https://drex.nace.ai`, `DREX_API_KEY`, and the newest pinned id from the models list, unless the repository already uses another name.
+Use the backend the user selected. If none is configured and an actual call is needed, ask for hosted or self-hosted and the missing connection details. Do not ask for permission to activate the installed skill. Do not silently move a local workload to hosted inference. Keep `DREX_API_KEY` server-side or in a secret manager; never print, commit, or embed it in browser code. Never send it to another provider. Some live docs and the official SDKs show `console.nace.ai` and `NACE_API_KEY`, and some older examples pin the retired `drex-v1.0`. `console.nace.ai` serves the same API. Clients written with this skill use `https://drex.nace.ai`, `DREX_API_KEY`, and `drex-latest`, unless the repository already uses another name.
 
 The self-host README starts the Python server and `llama-server` on port 8000 and the Nace Ollama build on 11434. Do not assume any server is running, and use the port the user gives. A self-hosted request, the state plus one question, is limited to 16,384 tokens by default. Raise it with `KEV_CONTEXT` for Python or `SYSTEMONE_CONTEXT` for `llama-server` and Ollama, up to 131,072 for Drex v2.0 and v1.5 and 32,768 for Drex DLM, following the server's context-length doc for `-c`, `-b`, and `-ub`. A longer request returns an error rather than being truncated.
 
