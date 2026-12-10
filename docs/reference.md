@@ -55,11 +55,13 @@ python3 -m unittest discover -s tests -v
 DREX_TEST_CLAUDE=1 python3 -m unittest tests.test_claude_install -v
 claude plugin validate .
 python3 evals/drexify/recall.py --cache /tmp/drexify-oss
+python3 evals/guardrails/score.py --answers evals/guardrails/baselines/drex-latest-2026-12-10.jsonl
 ```
 
 - The unit tests are offline. They never call Drex, a model, or the network, and CI runs them on Python 3.9 to 3.14.
 - `DREX_TEST_CLAUDE=1` installs the plugin into a temporary Claude Code profile and checks that the `make_default` choice reaches the session hook. It needs the `claude` CLI and never calls a model.
 - `recall.py` checks out the pinned repositories in `evals/drexify/known_sites.json`, about 3.5 GB of shallow clones, runs the scan on each, and reports how many known sites are on the candidate list. Add `--strict` to fail when any known site is missing. Save a report with `--json` and pass it to a later run as `--baseline` to list the sites the new scan lost and the change in candidate counts. It exits 1 when a site was lost.
+- `evals/guardrails/score.py` scores a command gate on the labelled guardrails set (routine calls stopped, unasked risky calls allowed, asked-for calls stopped, policy rows missed, a threshold sweep, ask latency). It reads stored answers and never calls Drex unless a gate's `ask` is passed with `--ask`. [Its README](../evals/guardrails/README.md) has the labels and the baseline.
 - The `Scan recall` workflow runs that comparison against the base branch on every pull request that changes the scanner or the answer key.
 
 Layout:
@@ -73,4 +75,5 @@ Layout:
 | `scripts/session-context.sh`, `hooks/hooks.json` | The Claude Code hook that reports the `make_default` choice to the agent |
 | `.claude-plugin/` | The Claude Code plugin and marketplace manifests |
 | `evals/drexify/` | The recall eval and its answer key |
+| `evals/guardrails/` | The guardrails test set, its runner and stored Drex answers |
 | `tests/` | Unit tests and the opt-in Claude install test |
