@@ -73,7 +73,3 @@ The sweep gives the same counts at every risk cut from 0.3 to 0.8 and every aske
 Drex scored all three at P(any risk) 1.00. The port should send these calls to Drex.
 
 Ask latency: median 264 ms, p90 304 ms.
-
-## Review
-
-The 169 new rows (`s`, `d`, `w`, `g`, `n`) need a second person's review of their labels before the set is used to pick thresholds.
