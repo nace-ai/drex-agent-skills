@@ -14,6 +14,7 @@ Codex's hook output. Measured on Codex 0.174 (CON-550) and again on 0.176 (CON-5
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -21,7 +22,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import check  # noqa: E402
+try:
+    import check
+except Exception as error:  # noqa: BLE001 - a hook that crashes lets the call run, so this one denies instead
+    check = None
+    BROKEN = type(error).__name__
 
 
 def emit_deny(reason: str) -> None:
@@ -45,6 +50,12 @@ def call_of(event: dict) -> dict:
 def main() -> int:
     started = time.monotonic()
     raw = sys.stdin.read()
+    if check is None:
+        if os.environ.get("DREX_GATE", "").strip().lower() in ("off", "0", "false", "no"):
+            return 0
+        emit_deny(f"Drex guard: the gate could not start ({BROKEN}), so it stops the call. Tell the user: they can "
+                  "reinstall it (sh codex-gate.sh install) or start Codex with DREX_GATE=off to turn it off.")
+        return 0
     try:
         event = json.loads(raw)
     except ValueError:

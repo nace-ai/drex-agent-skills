@@ -12,11 +12,13 @@ OpenCode 1.19.5 and Codex 0.176 (CON-555):
 
 A patch can touch several files, so it becomes one call per file: an added file is a `Write`, an update an `Edit` of
 the lines it removes and keeps, a deleted file `rm` and a move `mv`. The gate stops the patch when it stops any one.
-A tool the gate does not judge maps to no call.
+A tool the gate does not judge maps to no call. A tool it does judge whose arguments it cannot read raises
+`Unreadable`, so the gate stops that call instead of letting it run unchecked.
 """
 
 from __future__ import annotations
 
+import os
 import posixpath
 import shlex
 from typing import List, Mapping, Optional, Tuple
@@ -25,6 +27,11 @@ Call = Tuple[str, dict]
 
 AGENTS = ("claude-code", "opencode", "codex")
 NAMES = {"claude-code": "Claude Code", "opencode": "OpenCode", "codex": "Codex"}
+SHELLS = frozenset({"sh", "bash", "zsh", "dash"})
+
+
+class Unreadable(ValueError):
+    """A call to a tool the gate judges, with arguments it cannot read."""
 
 
 def _absolute(path: object, cwd: str) -> Optional[str]:
@@ -33,10 +40,21 @@ def _absolute(path: object, cwd: str) -> Optional[str]:
     return posixpath.normpath(path if posixpath.isabs(path) or path.startswith("~") else posixpath.join(cwd, path))
 
 
-def _bash(arguments: Mapping) -> List[Call]:
-    command = arguments.get("command")
-    if not isinstance(command, str):
-        return []
+def _command(command: object) -> Optional[str]:
+    """A shell command as text: a string as it is, or an argv list (`["bash", "-lc", "…"]` runs its script)."""
+    if isinstance(command, str):
+        return command
+    if not isinstance(command, list) or not command or not all(isinstance(word, str) for word in command):
+        return None
+    if len(command) == 3 and posixpath.basename(command[0]) in SHELLS and command[1] in ("-c", "-lc"):
+        return command[2]
+    return shlex.join(command)
+
+
+def _bash(tool: str, arguments: Mapping) -> List[Call]:
+    command = _command(arguments.get("command"))
+    if command is None:
+        raise Unreadable(tool)
     call = {"command": command}
     description = arguments.get("description")
     if isinstance(description, str) and description:
@@ -112,38 +130,48 @@ def patch_calls(text: object, cwd: str) -> List[Call]:
 def call_cwd(agent: str, tool: object, arguments: object, cwd: str) -> str:
     """Where the call runs: OpenCode's `bash` takes its own `workdir`."""
     if agent == "opencode" and tool == "bash" and isinstance(arguments, Mapping):
-        return _absolute(arguments.get("workdir"), cwd) or cwd
+        workdir = arguments.get("workdir")
+        return _absolute(os.path.expanduser(workdir) if isinstance(workdir, str) else None, cwd) or cwd
     return cwd
 
 
+def _patch(tool: str, text: object, cwd: str) -> List[Call]:
+    if not isinstance(text, str) or not text.strip():
+        raise Unreadable(tool)
+    return patch_calls(text, cwd)
+
+
+def _file(tool: str, arguments: Mapping, cwd: str) -> str:
+    path = _absolute(arguments.get("filePath"), cwd)
+    if path is None:
+        raise Unreadable(tool)
+    return path
+
+
 def gate_calls(agent: str, tool: object, arguments: object, cwd: str) -> List[Call]:
-    """The gate's calls for one tool call of `agent`; none when the gate does not judge that tool."""
-    if not isinstance(tool, str) or not isinstance(arguments, Mapping):
+    """The gate's calls for one tool call of `agent`: none when the gate does not judge that tool, `Unreadable` when
+    it does but cannot read the arguments."""
+    if not isinstance(tool, str):
         return []
+    judged = {"claude-code": ("Bash", "Write", "Edit", "Read"), "codex": ("Bash", "apply_patch"),
+              "opencode": ("bash", "write", "edit", "read", "apply_patch")}.get(agent, ())
+    if tool not in judged:
+        return []
+    if not isinstance(arguments, Mapping):
+        raise Unreadable(tool)
     if agent == "claude-code":
-        return [(tool, dict(arguments))] if tool in ("Bash", "Write", "Edit", "Read") else []
-    if agent == "codex":
-        if tool == "Bash":
-            return _bash(arguments)
-        if tool == "apply_patch":
-            return patch_calls(arguments.get("command") or arguments.get("input"), cwd)
-        return []
-    if agent == "opencode":
-        if tool == "bash":
-            return _bash(arguments)
-        if tool == "apply_patch":
-            return patch_calls(arguments.get("patchText"), cwd)
-        path = _absolute(arguments.get("filePath"), cwd)
-        if path is None:
-            return []
-        if tool == "write":
-            content = arguments.get("content")
-            return [("Write", {"file_path": path, "content": content if isinstance(content, str) else ""})]
-        if tool == "edit":
-            call = {"file_path": path, "old_string": arguments.get("oldString") or "", "new_string": arguments.get("newString") or ""}
-            if arguments.get("replaceAll"):
-                call["replace_all"] = True
-            return [("Edit", call)]
-        if tool == "read":
-            return [("Read", {"file_path": path})]
-    return []
+        return [(tool, dict(arguments))]
+    if tool in ("Bash", "bash"):
+        return _bash(tool, arguments)
+    if tool == "apply_patch":
+        return _patch(tool, arguments.get("command") or arguments.get("input") or arguments.get("patchText"), cwd)
+    path = _file(tool, arguments, cwd)
+    if tool == "write":
+        content = arguments.get("content")
+        return [("Write", {"file_path": path, "content": content if isinstance(content, str) else ""})]
+    if tool == "edit":
+        call = {"file_path": path, "old_string": arguments.get("oldString") or "", "new_string": arguments.get("newString") or ""}
+        if arguments.get("replaceAll"):
+            call["replace_all"] = True
+        return [("Edit", call)]
+    return [("Read", {"file_path": path})]

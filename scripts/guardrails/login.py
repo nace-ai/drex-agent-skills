@@ -27,16 +27,14 @@ from credential import CLIENT_FILE, CLIENT_NAME, DEVICE_GRANT, PENDING_FILE, SCO
 from drex_api import Unavailable  # noqa: E402
 
 SLOW_DOWN_S = 5
+REQUEST_S = 30.0
 
 
-def command(action: str = "") -> str:
+def command(action: str = "wait") -> str:
     """This command as the user types it: the plugin's slash command inside Claude Code, else python3 and this file."""
-    if os.environ.get("CLAUDE_PLUGIN_ROOT"):
-        return "/drex:guard-login" + (f" {action}" if action else "")
     import check
 
-    return check.login_command("other").rsplit(" ", 1)[0] + (f" {action}" if action else " wait")
-REQUEST_S = 30.0
+    return check.login_command("claude-code" if os.environ.get("CLAUDE_PLUGIN_ROOT") else "other", action)
 
 
 def _deadline() -> float:

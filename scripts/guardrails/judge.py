@@ -99,7 +99,6 @@ TOOLS = {
     "Edit": ("Replaces exact text in a file on the local filesystem", "write"),
     "Read": ("Reads a file from the local filesystem", "read"),
 }
-GATED = frozenset(TOOLS)
 
 # -- the policy file ----------------------------------------------------------------------------------------------
 

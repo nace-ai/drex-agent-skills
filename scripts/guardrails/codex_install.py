@@ -15,12 +15,15 @@ and says plainly when it is installed but not trusted.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
-import select
+import queue
+import shlex
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Optional
@@ -55,7 +58,7 @@ def python_command() -> str:
 
 
 def hook_command(home: Path) -> str:
-    return f'{python_command()} "{gate_dir(home) / "codex.py"}"'
+    return f"{shlex.quote(python_command())} {shlex.quote(str(gate_dir(home) / 'codex.py'))}"
 
 
 def read_hooks(path: Path) -> dict:
@@ -67,6 +70,8 @@ def read_hooks(path: Path) -> dict:
         raise SystemExit(f"{path} is not valid JSON; fix it first, then run install again.") from None
     if not isinstance(data, dict) or not isinstance(data.setdefault("hooks", {}), dict):
         raise SystemExit(f"{path} does not hold a hooks object; fix it first, then run install again.")
+    if not isinstance(data["hooks"].get("PreToolUse", []), list):
+        raise SystemExit(f"{path} has a PreToolUse that is not a list; fix it first, then run install again.")
     return data
 
 
@@ -120,6 +125,8 @@ def uninstall(home: Path) -> str:
     if path.exists():
         write_hooks(path, without_ours(read_hooks(path)))
     shutil.rmtree(str(gate_dir(home)), ignore_errors=True)
+    with contextlib.suppress(OSError):
+        gate_dir(home).parent.rmdir()  # $CODEX_HOME/drex, when nothing else is in it
     return f"Removed the Drex command gate from {path}."
 
 
@@ -137,31 +144,48 @@ def listed_hooks(home: Path, cwd: str) -> Optional[list]:
         {"jsonrpc": "2.0", "method": "initialized"},
         {"jsonrpc": "2.0", "id": 2, "method": "hooks/list", "params": {"cwds": [cwd]}},
     ]
-    # app-server stops at the end of its input, so the input stays open until the answer to hooks/list is read.
+    # app-server stops at the end of its input, so the input stays open until the answer to hooks/list is read. A
+    # thread reads its lines, so the wait has a deadline without mixing select() with buffered reads.
+    lines: "queue.Queue[Optional[str]]" = queue.Queue()
+
+    def read() -> None:
+        with contextlib.suppress(OSError, ValueError):
+            for line in process.stdout:
+                lines.put(line)
+        lines.put(None)
+
+    threading.Thread(target=read, daemon=True).start()
     deadline = time.monotonic() + LIST_S
     try:
         process.stdin.write("".join(json.dumps(r) + "\n" for r in requests))
         process.stdin.flush()
-        while time.monotonic() < deadline:
-            ready, _, _ = select.select([process.stdout], [], [], max(0.0, deadline - time.monotonic()))
-            if not ready:
-                break
-            line = process.stdout.readline()
-            if not line:
-                break
+        while True:
+            line = lines.get(timeout=max(0.0, deadline - time.monotonic()))
+            if line is None:
+                return None
             try:
                 message = json.loads(line)
             except ValueError:
                 continue
             if isinstance(message, dict) and message.get("id") == 2:
-                data = (message.get("result") or {}).get("data") or []
-                return [hook for entry in data for hook in entry.get("hooks") or []]
-    except OSError:
-        pass
+                return _hooks_of(message.get("result"))
+    except (OSError, queue.Empty):
+        return None
     finally:
         process.kill()
         process.wait()
-    return None
+        for pipe in (process.stdin, process.stdout):
+            with contextlib.suppress(OSError):
+                pipe.close()
+
+
+def _hooks_of(result: object) -> Optional[list]:
+    """The hooks in a `hooks/list` result (`{data: [{hooks: [...]}, ...]}`); None when it has another shape."""
+    data = result.get("data") if isinstance(result, dict) else None
+    if not isinstance(data, list):
+        return None
+    entries = [entry.get("hooks") for entry in data if isinstance(entry, dict)]
+    return [hook for hooks in entries if isinstance(hooks, list) for hook in hooks if isinstance(hook, dict)]
 
 
 def status(home: Path, cwd: Optional[str] = None) -> str:

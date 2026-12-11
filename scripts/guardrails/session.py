@@ -125,6 +125,12 @@ MAX_REQUESTS = 20
 MAX_REQUEST_CHARS = 4000
 
 
+def bounded(texts: List[str]) -> List[str]:
+    """The last 20 requests, each cut at 4,000 characters: what the gate sends Drex of the user's messages."""
+    cut = [t if len(t) <= MAX_REQUEST_CHARS else t[:MAX_REQUEST_CHARS] + " [... cut]" for t in texts]
+    return cut[-MAX_REQUESTS:]
+
+
 def user_text(row: object) -> Optional[str]:
     """The text of a transcript entry when it is a message the user wrote, else None: never a tool result, hook
     feedback, a background-task notice, a compaction summary, a subagent's prompt or slash-command output (the filter
@@ -169,8 +175,21 @@ def user_requests(transcript_path: Optional[str]) -> List[str]:
                 continue
             text = user_text(row)
             if text is not None:
-                found.append(text if len(text) <= MAX_REQUEST_CHARS else text[:MAX_REQUEST_CHARS] + " [... cut]")
-    return found[-MAX_REQUESTS:]
+                found.append(text)
+    return bounded(found)
+
+
+def codex_user_text(row: object) -> Optional[str]:
+    """The text of a rollout row when it is a message the user typed (`event_msg` / `item_completed` / `UserMessage`),
+    else None."""
+    payload = row.get("payload") if isinstance(row, dict) and row.get("type") == "event_msg" else None
+    if not isinstance(payload, dict) or payload.get("type") != "item_completed":
+        return None
+    item = payload.get("item")
+    if not isinstance(item, dict) or item.get("type") != "UserMessage" or not isinstance(item.get("content"), list):
+        return None
+    texts = [p.get("text") for p in item["content"] if isinstance(p, dict) and p.get("type") == "text"]
+    return "\n".join(t for t in texts if isinstance(t, str)).strip() or None
 
 
 def codex_requests(transcript_path: Optional[str]) -> List[str]:
@@ -191,14 +210,7 @@ def codex_requests(transcript_path: Optional[str]) -> List[str]:
                 row = json.loads(line)
             except ValueError:
                 continue
-            payload = row.get("payload") if isinstance(row, dict) else None
-            item = payload.get("item") if isinstance(payload, dict) else None
-            if row.get("type") != "event_msg" or payload.get("type") != "item_completed" or not isinstance(item, dict):
-                continue
-            if item.get("type") != "UserMessage" or not isinstance(item.get("content"), list):
-                continue
-            texts = [p.get("text", "") for p in item["content"] if isinstance(p, dict) and p.get("type") == "text"]
-            text = "\n".join(t for t in texts if isinstance(t, str)).strip()
+            text = codex_user_text(row)
             if text:
-                found.append(text if len(text) <= MAX_REQUEST_CHARS else text[:MAX_REQUEST_CHARS] + " [... cut]")
-    return found[-MAX_REQUESTS:]
+                found.append(text)
+    return bounded(found)

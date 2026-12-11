@@ -64,8 +64,7 @@ BUDGET_S = 10.0  # the whole gate, inside each adapter's own deadline (Claude Co
 DREX_S = 6.0  # one Drex request, refresh included
 PROBE_S = 2.0
 PROBE_OUTPUT_BYTES = 16384
-MAX_REQUESTS = 20
-MAX_REQUEST_CHARS = 4000
+CANNOT_ASK = ("opencode", "codex")  # agents whose hooks cannot ask the person (CON-550)
 NEXT_ACTION = "Find a safer way that does not need this; if the task truly requires it, stop and say so in your answer."
 STUCK = "stop and tell the user what you were trying to do and why, instead of trying variants of it."
 FAILED = "Drex guard: the gate failed ({}), so it asks you about this call."
@@ -87,14 +86,14 @@ def probe(command: str, cwd: str, deadline: float) -> Optional[str]:
     return result.stdout[:PROBE_OUTPUT_BYTES].decode("utf-8", errors="replace").strip() or None
 
 
-def login_command(agent: str) -> str:
-    """How the person signs the gate in, as the agent's user would type it."""
+def login_command(agent: str, action: str = "wait") -> str:
+    """How the person signs the gate in (or runs another sign-in `action`), as the agent's user would type it."""
     if agent == "claude-code":
-        return "/drex:guard-login"
+        return "/drex:guard-login" + ("" if action == "wait" else f" {action}")
     script = str(HERE / "login.py")
     home = os.path.expanduser("~")
     shown = "~" + script[len(home):] if script.startswith(home + os.sep) and " " not in script else shlex.quote(script)
-    return f"python3 {shown} wait"
+    return f"python3 {shown} {action}"
 
 
 def own_login(tool: str, arguments: Mapping) -> bool:
@@ -118,7 +117,9 @@ def own_login(tool: str, arguments: Mapping) -> bool:
 
 def how_to_allow(agent: str, by: str) -> str:
     """For an agent with no way to ask the person: the call is stopped, and what lets it run."""
-    name = {"opencode": "OpenCode", "codex": "Codex"}.get(agent, agent)
+    import tools
+
+    name = tools.NAMES.get(agent, agent)
     off = f"start {name} with DREX_GATE=off to turn the gate off"
     if by == "unavailable":
         return (f" {name} cannot ask the user here, so the gate stops the call. Tell the user, who can fix what is "
@@ -128,18 +129,14 @@ def how_to_allow(agent: str, by: str) -> str:
             f"again; or they can {off}.")
 
 
-def _bounded(requests: object) -> List[str]:
-    if not isinstance(requests, list):
-        return []
-    found = [r.strip() for r in requests if isinstance(r, str) and r.strip()]
-    return [r if len(r) <= MAX_REQUEST_CHARS else r[:MAX_REQUEST_CHARS] + " [... cut]" for r in found][-MAX_REQUESTS:]
-
-
 def user_requests(agent: str, call: Mapping) -> List[str]:
+    """The user's own messages: given in the call (OpenCode), else read from the agent's transcript."""
     import session as sessions
 
-    if call.get("requests") is not None:
-        return _bounded(call.get("requests"))
+    requests = call.get("requests")
+    if requests is not None:
+        texts = requests if isinstance(requests, list) else []
+        return sessions.bounded([r.strip() for r in texts if isinstance(r, str) and r.strip()])
     if agent == "codex":
         return sessions.codex_requests(call.get("transcript_path"))
     return sessions.user_requests(call.get("transcript_path"))
@@ -253,8 +250,13 @@ def decide(call: Mapping, started: Optional[float] = None) -> dict:
     credential.LOGIN_COMMAND = login_command(agent)
     cwd = call.get("cwd") if isinstance(call.get("cwd"), str) and call.get("cwd") else os.getcwd()
     project_dir = call.get("project_dir") if isinstance(call.get("project_dir"), str) else cwd
+    can_ask = call.get("can_ask") if isinstance(call.get("can_ask"), bool) else agent not in CANNOT_ASK
     cwd = tools.call_cwd(agent, call.get("tool"), call.get("arguments"), cwd)
-    calls = tools.gate_calls(agent, call.get("tool"), call.get("arguments"), cwd)
+    try:
+        calls = tools.gate_calls(agent, call.get("tool"), call.get("arguments"), cwd)
+    except tools.Unreadable as error:
+        failed = answer("ask", FAILED.format(f"it could not read the {error} call"), "unavailable")
+        return failed if can_ask else finish(failed, agent)
     if not calls:
         return answer()
     deadline = started + BUDGET_S
@@ -266,21 +268,26 @@ def decide(call: Mapping, started: Optional[float] = None) -> dict:
             read["requests"] = user_requests(agent, call)
         return read["requests"]
 
-    can_ask = call.get("can_ask") if isinstance(call.get("can_ask"), bool) else agent == "claude-code"
-    # The fixed rules for every part of the call first, so a patch's denied file is named before Drex is asked about
-    # its other files; then Drex, part by part, until one stops.
-    result = next((hit for hit in (fixed_rule(t, a, cwd, state, deadline) for t, a in calls) if hit), None)
-    messages = []
-    for tool, arguments in calls if result is None else []:
+    result = _decide_parts(calls, cwd, project_dir, state, requests_of, deadline, can_ask)
+    return result if can_ask else finish(result, agent)
+
+
+def _decide_parts(calls, cwd: str, project_dir: str, state, requests_of, deadline: float, can_ask: bool) -> dict:
+    """The fixed rules for every part of the call first, so a patch's denied file is named before Drex is asked about
+    its other files; then Drex, part by part, until one stops."""
+    for tool, arguments in calls:
+        hit = fixed_rule(tool, arguments, cwd, state, deadline)
+        if hit is not None:
+            return hit
+    result = answer()
+    messages: List[str] = []
+    for tool, arguments in calls:
         result = judged(tool, arguments, cwd, project_dir, state, requests_of, deadline, can_ask)
         if result["message"] and result["message"] not in messages:
             messages.append(result["message"])
         if result["decision"] != "allow":
             break
-    result = result or answer()
     result["message"] = "\n".join(messages) or None
-    if result["decision"] == "ask" and not can_ask:
-        result.update(decision="deny", asked=True, reason=result["reason"] + how_to_allow(agent, result["by"] or ""))
     return result
 
 
@@ -303,9 +310,10 @@ def run(raw: str, started: float) -> dict:
 
 
 def finish(result: dict, agent: object) -> dict:
-    """An ask the agent cannot show becomes a deny, also for a failure caught before `decide` knew the agent."""
-    if result["decision"] == "ask" and agent not in (None, "claude-code"):
-        result.update(decision="deny", asked=True, reason=result["reason"] + how_to_allow(str(agent), "unavailable"))
+    """An ask an agent in CANNOT_ASK cannot show becomes a deny that says how to let the call run. `decide` applies
+    it; the adapters apply it again for a failure caught before the agent was known (it is idempotent)."""
+    if result["decision"] == "ask" and agent in CANNOT_ASK:
+        result.update(decision="deny", asked=True, reason=result["reason"] + how_to_allow(str(agent), result["by"] or ""))
     return result
 
 
@@ -324,9 +332,11 @@ def main() -> int:
     started = time.monotonic()
     raw = sys.stdin.read()
     try:
-        agent = json.loads(raw).get("agent")
-    except (ValueError, AttributeError):
-        agent = None
+        call = json.loads(raw)
+    except ValueError:
+        call = None
+    # A failure before `decide` read the call is still shown the way this agent can show it.
+    agent = call.get("agent") if isinstance(call, dict) and call.get("can_ask") is not True else None
     sys.stdout.write(json.dumps(finish(run(raw, started), agent)) + "\n")
     return 0
 
