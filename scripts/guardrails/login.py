@@ -12,7 +12,6 @@ The sign-in creates a Drex account on first use, with its signup credit. Tokens 
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 import sys
@@ -23,7 +22,7 @@ from typing import Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import credential  # noqa: E402
-from credential import CLIENT_FILE, CLIENT_NAME, DEVICE_GRANT, PENDING_FILE, SCOPE, Store  # noqa: E402
+from credential import CLIENT_ID, DEVICE_GRANT, OLD_CLIENT_FILE, PENDING_FILE, SCOPE, Store  # noqa: E402
 from drex_api import Unavailable  # noqa: E402
 
 SLOW_DOWN_S = 5
@@ -41,42 +40,16 @@ def _deadline() -> float:
     return time.monotonic() + REQUEST_S
 
 
-def client_id(store: Store, again: bool = False) -> str:
-    """This machine's public client on the console, registered once. A client that never got a grant is deleted
-    after a day, so an `invalid_client` registers again."""
-    path = store.home / CLIENT_FILE
-    saved = credential.read_json(path)
-    if saved and saved.get("console") == store.console and saved.get("client_id") and not again:
-        return str(saved["client_id"])
-    body = json.dumps({
-        "client_name": CLIENT_NAME,
-        "grant_types": [DEVICE_GRANT, "refresh_token"],
-        "token_endpoint_auth_method": "none",
-    }).encode("utf-8")
-    headers = {"Content-Type": "application/json", "Accept": "application/json"}
-    registered = credential.drex_api.post("/oauth/register", body, headers, _deadline(), store.console)
-    if not isinstance(registered.get("client_id"), str):
-        raise Unavailable("the console's registration answer had an unexpected shape")
-    credential.write_private(path, {"console": store.console, "client_id": registered["client_id"]})
-    return registered["client_id"]
-
-
 def start(store: Store) -> dict:
     """Ask the console for a device code; keep what the poller needs in the pending file."""
-    client = client_id(store)
-    try:
-        code = credential.form("/oauth/device_authorization", {"client_id": client, "scope": SCOPE}, _deadline(), store.console)
-    except Unavailable as error:
-        if error.status != 401:
-            raise
-        client = client_id(store, again=True)
-        code = credential.form("/oauth/device_authorization", {"client_id": client, "scope": SCOPE}, _deadline(), store.console)
+    (store.home / OLD_CLIENT_FILE).unlink(missing_ok=True)
+    code = credential.form("/oauth/device_authorization", {"client_id": CLIENT_ID, "scope": SCOPE}, _deadline(), store.console)
     for field in ("device_code", "user_code", "verification_uri"):
         if not isinstance(code.get(field), str):
             raise Unavailable("the console's device code answer had an unexpected shape")
     pending = {
         "console": store.console,
-        "client_id": client,
+        "client_id": CLIENT_ID,
         "device_code": code["device_code"],
         "interval": int(code.get("interval") or 5),
         "expires_at": time.time() + int(code.get("expires_in") or 600),

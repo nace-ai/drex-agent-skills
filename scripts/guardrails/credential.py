@@ -1,7 +1,8 @@
 """The gate's Drex credential: `DREX_API_KEY` when it is set, else the tokens of a device sign-in.
 
 `login.py` signs in once with the console's device flow (RFC 8628, docs/oauth.md "Sign in from an integration" in
-the drex repository), as a public client it registers for this machine. The refresh token and the access token, good
+the drex repository), as the console's first-party client `drex-command-gate`, which every install shares and the
+console seeds (drex migration `20261211083342_drex_command_gate_client`, CON-583). The refresh token and the access token, good
 for an hour, are kept in `~/.config/drex/guard-sign-in.json` (`$XDG_CONFIG_HOME/drex`), readable by its owner only,
 so every hook process on the machine shares one access token.
 
@@ -28,10 +29,10 @@ import drex_api
 from drex_api import CONSOLE, Unavailable
 
 SIGN_IN_FILE = "guard-sign-in.json"
-CLIENT_FILE = "guard-client.json"
+OLD_CLIENT_FILE = "guard-client.json"  # the client an install registered before CON-583; start() removes it
 PENDING_FILE = "guard-pending.json"
 LOCK_FILE = "guard.lock"
-CLIENT_NAME = "Drex command gate"
+CLIENT_ID = "drex-command-gate"  # a sign-in keeps the client it was made with, so an older one still refreshes
 SCOPE = "inference"
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 EARLY_S = 60.0  # an access token this close to its expiry is renewed before it is sent

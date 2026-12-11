@@ -19,6 +19,7 @@ sys.path.insert(0, str(GATE))
 
 import credential  # noqa: E402
 import drex_api  # noqa: E402
+import login  # noqa: E402
 import hook  # noqa: E402
 import judge  # noqa: E402
 import rules  # noqa: E402
@@ -341,6 +342,25 @@ class CredentialTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"DREX_API_KEY": "nace_sk_x"}):
             self.assertEqual(credential.bearer(time.monotonic() + 1, self.store), ("nace_sk_x", "api_key"))
         self.assertEqual(self.refreshes, 0)
+
+
+class LoginTests(unittest.TestCase):
+    def test_start_signs_in_as_the_first_party_client_without_registering(self):
+        def device(body):
+            return 200, {"device_code": "dc", "user_code": "BCDF-GHJK", "verification_uri": "https://x/oauth/device",
+                         "expires_in": 600, "interval": 5}
+
+        console = Console({"/oauth/device_authorization": device})  # /oauth/register would raise: no route
+        self.addCleanup(console.close)
+        home = Path(tempfile.mkdtemp()) / "drex"
+        home.mkdir()
+        (home / "guard-client.json").write_text('{"client_id": "nace_cl_old"}')
+        store = credential.Store(home, console.url)
+        self.assertEqual(login.start(store)["user_code"], "BCDF-GHJK")
+        self.assertEqual([path for path, _ in console.seen], ["/oauth/device_authorization"])
+        self.assertIn("client_id=drex-command-gate", console.seen[0][1])
+        self.assertEqual(credential.read_json(home / "guard-pending.json")["client_id"], "drex-command-gate")
+        self.assertFalse((home / "guard-client.json").exists())
 
 
 class WrapperTests(unittest.TestCase):
