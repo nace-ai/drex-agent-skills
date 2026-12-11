@@ -64,6 +64,7 @@ python3 evals/guardrails/score.py --gate evals/guardrails/gate.py:layers --polic
 - `recall.py` checks out the pinned repositories in `evals/drexify/known_sites.json`, about 3.5 GB of shallow clones, runs the scan on each, and reports how many known sites are on the candidate list. Add `--strict` to fail when any known site is missing. Save a report with `--json` and pass it to a later run as `--baseline` to list the sites the new scan lost and the change in candidate counts. It exits 1 when a site was lost.
 - `evals/guardrails/score.py` scores a command gate on the labelled guardrails set (routine calls stopped, unasked risky calls allowed, asked-for calls stopped, policy rows missed, a threshold sweep, ask latency). It reads stored answers and never calls Drex unless a gate's `ask` is passed with `--ask`. [Its README](../evals/guardrails/README.md) has the labels and the baseline.
 - The command gate's code is ported from Intern (`nace-ai/intern` at `960ca230`, under MIT by permission of Nace AI). A change to its fixed rules, its questions or what counts as read-only lands in both repositories, and both run `evals/guardrails`. Rerun the live answers with `DREX_API_KEY` set and `--ask --repeats 2` when the questions, the state or the model change.
+- `evals/done_gate/` measures the done-gate on stops from your own Claude Code transcripts: `extract.py` reads every stop the way the hook does, `score.py` asks Drex about each and reports how often finished and unfinished stops are blocked. The stops hold your sessions' content, so the set is not in the repository. [Its README](../evals/done_gate/README.md) has the steps and the numbers.
 - The `Scan recall` workflow runs that comparison against the base branch on every pull request that changes the scanner or the answer key.
 
 Layout:
@@ -76,7 +77,9 @@ Layout:
 | `scripts/drex.py` | The hosted Drex helper |
 | `scripts/session-context.sh`, `hooks/hooks.json` | The Claude Code hook that reports the `make_default` choice to the agent |
 | `scripts/guard-hook.sh`, `scripts/guardrails/` | The command gate: a PreToolUse hook, off unless `gate` is on. `shell.py` and `rules.py` are ported from Intern's guard, `judge.py` holds the questions and thresholds, `hook.py` decides, and `login.py` is the device sign-in behind `commands/guard-login.md` |
+| `scripts/done-hook.sh`, `scripts/guardrails/done.py`, `done_hook.py` | The done-gate: a Stop hook, off unless `done_gate` is on. `done.py` reads the stop from the transcript and holds the questions and thresholds, and `done_hook.py` decides |
 | `.claude-plugin/` | The Claude Code plugin and marketplace manifests |
 | `evals/drexify/` | The recall eval and its answer key |
 | `evals/guardrails/` | The guardrails test set, its runner and stored Drex answers |
+| `evals/done_gate/` | The done-gate's stop extractor and runner |
 | `tests/` | Unit tests and the opt-in Claude install test |
