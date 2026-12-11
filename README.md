@@ -310,12 +310,46 @@ The gate checks up to 12 rules and 2,000 characters, and says which rules it lef
 > [!WARNING]
 > The gate is a policy layer, not a sandbox. A classifier can be wrong, and an attacker can try to get around it. Keep Claude Code's own permissions and a sandbox for anything that must not happen.
 
+<a id="done-gate"></a>
+## ✅ Done-gate (Claude Code)
+
+When the agent stops, the plugin can check the work against your request. If something is missing, the agent is told what and keeps going. It is off until you turn it on.
+
+One Drex request asks:
+
+* Is your latest request done in the turn's changes and tool calls?
+* Does the final message say tests pass, with no run after the last change that shows it?
+* Were existing tests deleted, skipped or weakened?
+* Were placeholders, TODOs or stubs left in the changed lines?
+* Did the agent stop on purpose: to ask you something, or to say plainly what it did not do and why?
+
+When something is missing and the agent did not hand back on purpose, the agent continues, with what is missing as the reason. The gate never makes an agent stop. It blocks at most 2 stops in a row, then lets the agent stop. A turn without tool calls is not checked.
+
+```bash
+claude plugin install drex@nace-ai --config done_gate=true
+# or, for an existing install:
+echo '{"done_gate":"true"}' | claude plugin configure drex@nace-ai --values-stdin
+```
+
+It uses the same credential as the [command gate](#command-gate): `DREX_API_KEY`, or `/drex:guard-login`.
+
+**When Drex does not answer** (no credential, no credit, a rate limit, an outage, or no answer within 10 seconds), the agent stops as it would without the gate, and Claude Code shows the reason once a session.
+
+**What Drex is sent:** your latest messages (the last one, and the one before when it is short, such as "yes"), what the turn's `Write` and `Edit` calls changed, the turn's tool calls with the end of their output, and the agent's final message. Long parts are trimmed and the request says so. Changes made through shell commands show only as the commands. Nothing else, and the plugin logs none of it.
+
+**What it costs.** A check takes about 0.4 seconds and costs about $0.0001 to $0.0003, by the turn's size.
+
+**On recorded sessions** ([`evals/done_gate`](evals/done_gate/README.md), 1,003 stops from 211 recorded Claude Code sessions, two repeats, `drex-latest` on 2026-12-11), it blocked none of 751 stops where the work was done or the agent stopped on purpose. It made the agent continue at about a third of 247 stops cut short on purpose: 44 to 47 of 101 stopped midway, and 33 to 36 of 146 whose final message claimed work the calls did not show. It caught none of 5 recorded stops whose problem showed only later, in the user's own run or in CI.
+
+> [!NOTE]
+> The done-gate reads only the transcript. It cannot see a CI run or a test the agent did not run, and it is not a reviewer.
+
 <a id="data-and-security"></a>
 ## 🔒 Data and security
 
 - **The scan stays local.** It reads files and writes only the map and report paths you give it.
 - **Drex sees only what is sent.** A decision request carries a `state` and its questions. The agent puts in it only what the task needs, and the skill tells it not to send private evaluation data as probes.
-- **The key stays in the environment.** Never paste it into chat or source code. The Claude plugin's session hook only adds text to the agent's context. It reads no files or credentials and makes no network calls. The [command gate](#command-gate), when you turn it on, sends what it lists to Drex.
+- **The key stays in the environment.** Never paste it into chat or source code. The Claude plugin's session hook only adds text to the agent's context. It reads no files or credentials and makes no network calls. The [command gate](#command-gate) and the [done-gate](#done-gate), when you turn them on, send what they list to Drex.
 - **Self-hosted Drex needs no key**, and the hosted key is never sent to it.
 
 <a id="troubleshooting"></a>

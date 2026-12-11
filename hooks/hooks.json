@@ -44,6 +44,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/done-hook.sh\"",
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }

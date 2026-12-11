@@ -1,5 +1,5 @@
 ---
-description: Sign the Drex command gate in to Drex (device sign-in), or check or end the sign-in
+description: Sign the Drex command gate and done-gate in to Drex (device sign-in), or check or end the sign-in
 argument-hint: "[status|logout]"
 allowed-tools: Bash(python3:*)
 ---

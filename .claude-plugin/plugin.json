@@ -1,6 +1,6 @@
 {
   "name": "drex",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Integrate Drex with coding agents, with an install-time option to make Drex the default decision model.",
   "author": {
     "name": "Nace AI",
@@ -20,6 +20,12 @@
       "type": "boolean",
       "title": "Drex command gate",
       "description": "Check Bash, Write, Edit and Read calls before they run: fixed rules deny the clearly dangerous, and Drex asks you about risky calls you did not ask for and denies calls that break your GUARDRAILS.md. Needs DREX_API_KEY or /drex:guard-login. Sends the call, your messages and the scripts it runs to Drex.",
+      "default": false
+    },
+    "done_gate": {
+      "type": "boolean",
+      "title": "Drex done-gate",
+      "description": "When the agent stops, ask Drex whether your request is done in the turn's changes and tool calls, and make the agent continue when something is missing (at most twice in a row; never makes it stop). Needs DREX_API_KEY or /drex:guard-login. Sends your latest messages, the turn's file changes and tool calls with the end of their output, and the agent's final message to Drex.",
       "default": false
     }
   }

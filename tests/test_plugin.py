@@ -94,7 +94,7 @@ class PluginTests(unittest.TestCase):
         self.assertNotIn("hooks", manifest)  # default hooks file must load only once
         self.assertNotIn("dependencies", manifest)
         hooks = json.loads((ROOT / "hooks/hooks.json").read_text())["hooks"]
-        self.assertEqual(set(hooks), set(EVENTS) | {"PreToolUse"})
+        self.assertEqual(set(hooks), set(EVENTS) | {"PreToolUse", "Stop"})
         gate = manifest["userConfig"]["gate"]
         self.assertEqual(gate["type"], "boolean")
         self.assertIs(gate["default"], False)  # existing installs never start gating after an update
@@ -105,6 +105,15 @@ class PluginTests(unittest.TestCase):
         self.assertLessEqual(handler["timeout"], 15)
         # A hook that fails with onFailure "block" stops every Bash call, gate off included (CON-550).
         self.assertNotIn("onFailure", handler)
+        done_gate = manifest["userConfig"]["done_gate"]
+        self.assertEqual(done_gate["type"], "boolean")
+        self.assertIs(done_gate["default"], False)
+        group, = hooks["Stop"]
+        self.assertNotIn("matcher", group)
+        handler, = group["hooks"]
+        self.assertEqual(handler["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/done-hook.sh"')
+        self.assertLessEqual(handler["timeout"], 20)
+        self.assertNotIn("onFailure", handler)  # the done-gate only ever makes the agent continue
         for event in EVENTS:
             group, = hooks[event]
             self.assertNotIn("matcher", group)  # all sources / agents
@@ -117,7 +126,7 @@ class PluginTests(unittest.TestCase):
         plugin, = market["plugins"]
         self.assertEqual(plugin["name"], manifest["name"])
         self.assertEqual(plugin["source"], "./")
-        self.assertEqual(manifest["version"], "0.9.0")
+        self.assertEqual(manifest["version"], "0.10.0")
         self.assertEqual(manifest["repository"], "https://github.com/nace-ai/drex-agent-skills")
 
     def test_github_urls_use_plural_repo(self):

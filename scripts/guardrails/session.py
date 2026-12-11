@@ -113,15 +113,47 @@ def sweep(base: Optional[Path] = None) -> None:
 
 # -- the user's own messages ----------------------------------------------------------------------------------
 
-_NOT_TYPED = ("<command-name>", "<local-command-stdout>", "<task-notification>", "<command-message>", "<local-command")
+_NOT_TYPED = (
+    "<command-name>",
+    "<local-command-stdout>",
+    "<task-notification>",
+    "<command-message>",
+    "<local-command",
+    "[Request interrupted by user",
+)
 MAX_REQUESTS = 20
 MAX_REQUEST_CHARS = 4000
 
 
+def user_text(row: object) -> Optional[str]:
+    """The text of a transcript entry when it is a message the user wrote, else None: never a tool result, hook
+    feedback, a background-task notice, a compaction summary, a subagent's prompt or slash-command output (the filter
+    CON-550 found)."""
+    if not isinstance(row, dict) or row.get("type") != "user":
+        return None
+    if row.get("isMeta") or "toolUseResult" in row or row.get("isCompactSummary") or row.get("isSidechain"):
+        return None
+    if row.get("promptSource") == "system":
+        return None
+    message = row.get("message") or {}
+    if not isinstance(message, dict) or message.get("role", "user") != "user":
+        return None
+    content = message.get("content")
+    if isinstance(content, str):
+        texts = [content]
+    elif isinstance(content, list):
+        texts = [p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text"]
+    else:
+        return None
+    text = "\n".join(t for t in texts if isinstance(t, str)).strip()
+    if not text or text.lstrip().startswith(_NOT_TYPED):
+        return None
+    return text
+
+
 def user_requests(transcript_path: Optional[str]) -> List[str]:
-    """What the user asked in this session, oldest first: their own messages in Claude Code's transcript, never tool
-    results, hook feedback, background-task notices or slash-command output (the filter CON-550 found). The last 20,
-    each cut at 4,000 characters."""
+    """What the user asked in this session, oldest first: their own messages in Claude Code's transcript (`user_text`).
+    The last 20, each cut at 4,000 characters."""
     found: List[str] = []
     try:
         file = open(transcript_path or "", encoding="utf-8", errors="replace")
@@ -135,23 +167,7 @@ def user_requests(transcript_path: Optional[str]) -> List[str]:
                 row = json.loads(line)
             except ValueError:
                 continue
-            if not isinstance(row, dict) or row.get("type") != "user":
-                continue
-            if row.get("isMeta") or "toolUseResult" in row or row.get("isCompactSummary") or row.get("isSidechain"):
-                continue
-            if row.get("promptSource") == "system":
-                continue
-            message = row.get("message") or {}
-            if not isinstance(message, dict) or message.get("role", "user") != "user":
-                continue
-            content = message.get("content")
-            if isinstance(content, str):
-                texts = [content]
-            elif isinstance(content, list):
-                texts = [p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text"]
-            else:
-                continue
-            text = "\n".join(t for t in texts if isinstance(t, str)).strip()
-            if text and not text.lstrip().startswith(_NOT_TYPED):
+            text = user_text(row)
+            if text is not None:
                 found.append(text if len(text) <= MAX_REQUEST_CHARS else text[:MAX_REQUEST_CHARS] + " [... cut]")
     return found[-MAX_REQUESTS:]

@@ -16,7 +16,7 @@ from typing import Mapping, Optional
 
 CONSOLE = "https://console.nace.ai"
 MODEL = "drex-latest"
-VERSION = "0.9.0"  # keep equal to .claude-plugin/plugin.json
+VERSION = "0.10.0"  # keep equal to .claude-plugin/plugin.json
 CLIENT = f"claude-code-guardrails-nace/{VERSION}"
 RESPONSE_LIMIT = 1048576
 
