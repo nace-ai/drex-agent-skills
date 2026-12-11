@@ -66,4 +66,4 @@ jobs:
 
       - name: Lint the shell hooks
         if: runner.os == 'Linux'
-        run: shellcheck scripts/session-context.sh scripts/guard-hook.sh
+        run: shellcheck scripts/session-context.sh scripts/guard-hook.sh scripts/guardrails/codex-gate.sh

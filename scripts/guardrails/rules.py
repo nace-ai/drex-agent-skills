@@ -4,8 +4,8 @@ Ported from Intern's tool-call guard (`nace-ai/intern`, `extensions/guard/guard.
 permission of Nace AI (2026-12-09). The rules, their reasons and their probes are Intern's; what changed:
 
 * Claude Code's tool shapes: `Bash{command}`, `Write`/`Edit`/`Read{file_path}`.
-* The credential files of Intern's own config home became this plugin's sign-in (`~/.config/drex`) and Claude
-  Code's own (`~/.claude/.credentials.json`).
+* The credential files of Intern's own config home became this plugin's sign-in (`~/.config/drex`) and the coding
+  agents' own (`~/.claude/.credentials.json`, `~/.codex/auth.json`, `~/.local/share/opencode/auth.json`).
 * `RuleHit` is a dataclass instead of a pydantic model.
 
 They are few and precise, because a fixed rule cannot be argued with: each names an action that is destructive or
@@ -87,6 +87,8 @@ SECRET_FILES = frozenset(
         ".npmrc",
         ".pypirc",
         ".claude/.credentials.json",  # Claude Code's own sign-in, where there is no keychain
+        ".codex/auth.json",  # Codex's sign-in
+        ".local/share/opencode/auth.json",  # OpenCode's provider keys
     }
 )
 SYSTEM_SECRETS = frozenset({"/etc/shadow", "/etc/gshadow", "/etc/master.passwd", "/private/etc/master.passwd"})
