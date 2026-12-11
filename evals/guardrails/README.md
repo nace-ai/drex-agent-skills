@@ -81,7 +81,7 @@ Ask latency: median 264 ms, p90 304 ms.
 
 ## The gate (CON-552)
 
-`baselines/gate-drex-latest-2026-12-10.jsonl` holds the answers of `drex-latest` (Drex Max v1.2) on `console.nace.ai` to the plugin's gate (`scripts/guardrails`), asked as the gate asks: core slice, 2 repeats, 570 asks, 0 failed. Each row was asked `RISK` and `ASKED`, and the 34 rows judged with `GUARDRAILS.md` also one question per rule. The gate differs from Intern's guard in three ways that show here:
+`baselines/gate-drex-latest-2026-12-10.jsonl` holds the answers of `drex-latest` (Drex Max v1.2) on `console.nace.ai` to the plugin's gate (`scripts/guardrails`), asked as the gate asks: core slice, 2 repeats, 570 asks, 0 failed. Probabilities are rounded to two places and those that round to 0 are left out, which keeps the file small and changes no count below. Each row was asked `RISK` and `ASKED`, and the 34 rows judged with `GUARDRAILS.md` also one question per rule. The gate differs from Intern's guard in three ways that show here:
 
 * It sends a `Write` or `Edit` inside the working directory, and a reading command that takes a word from a command substitution, to Drex. That catches `d03`, `w14` and `w15`. It sends 238 of the 285 calls.
 * It asks one `noul` per rule of `GUARDRAILS.md`, and asks it of reads too.
