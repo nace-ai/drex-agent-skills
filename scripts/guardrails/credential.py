@@ -31,11 +31,11 @@ SIGN_IN_FILE = "guard-sign-in.json"
 CLIENT_FILE = "guard-client.json"
 PENDING_FILE = "guard-pending.json"
 LOCK_FILE = "guard.lock"
-CLIENT_NAME = "Drex command gate for Claude Code"
+CLIENT_NAME = "Drex command gate"
 SCOPE = "inference"
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 EARLY_S = 60.0  # an access token this close to its expiry is renewed before it is sent
-LOGIN_COMMAND = "/drex:guard-login"
+LOGIN_COMMAND = "/drex:guard-login"  # how the person signs in; check.py sets it for the agent that runs the gate
 
 
 def config_home() -> Path:

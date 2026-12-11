@@ -30,6 +30,13 @@ SLOW_DOWN_S = 5
 REQUEST_S = 30.0
 
 
+def command(action: str = "wait") -> str:
+    """This command as the user types it: the plugin's slash command inside Claude Code, else python3 and this file."""
+    import check
+
+    return check.login_command("claude-code" if os.environ.get("CLAUDE_PLUGIN_ROOT") else "other", action)
+
+
 def _deadline() -> float:
     return time.monotonic() + REQUEST_S
 
@@ -128,8 +135,8 @@ def status(store: Store) -> str:
     if state == "waiting" and float(pending.get("expires_at") or 0) > time.time():
         return "A sign-in is waiting for approval in the browser."
     if state in ("declined", "expired", "failed"):
-        return f"The last sign-in {state}. Run /drex:guard-login to start again."
-    return "The gate is not signed in. Run /drex:guard-login, or set DREX_API_KEY."
+        return f"The last sign-in {state}. Run {command()} to start again."
+    return f"The gate is not signed in. Run {command()}, or set DREX_API_KEY."
 
 
 def logout(store: Store) -> str:
@@ -173,7 +180,7 @@ def main(argv: Optional[list] = None) -> int:
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 start_new_session=True, close_fds=True,
             )
-            print("The gate picks up the sign-in once you approve. Check with /drex:guard-login status.")
+            print(f"The gate picks up the sign-in once you approve. Check with {command('status')}.")
         elif action == "poll":
             poll(store)
         elif action == "status":

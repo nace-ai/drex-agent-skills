@@ -1,4 +1,4 @@
-"""What the gate keeps between hook calls of one Claude Code session, and the user's own messages in it.
+"""What the gate keeps between calls of one agent session, and the user's own messages in it.
 
 Each hook call is a new process, and Claude Code runs the hooks of parallel tool calls at the same time (CON-550). So
 the state is a per-session JSON file in the plugin's data directory, read and written under an exclusive lock:
@@ -125,6 +125,12 @@ MAX_REQUESTS = 20
 MAX_REQUEST_CHARS = 4000
 
 
+def bounded(texts: List[str]) -> List[str]:
+    """The last 20 requests, each cut at 4,000 characters: what the gate sends Drex of the user's messages."""
+    cut = [t if len(t) <= MAX_REQUEST_CHARS else t[:MAX_REQUEST_CHARS] + " [... cut]" for t in texts]
+    return cut[-MAX_REQUESTS:]
+
+
 def user_text(row: object) -> Optional[str]:
     """The text of a transcript entry when it is a message the user wrote, else None: never a tool result, hook
     feedback, a background-task notice, a compaction summary, a subagent's prompt or slash-command output (the filter
@@ -169,5 +175,42 @@ def user_requests(transcript_path: Optional[str]) -> List[str]:
                 continue
             text = user_text(row)
             if text is not None:
-                found.append(text if len(text) <= MAX_REQUEST_CHARS else text[:MAX_REQUEST_CHARS] + " [... cut]")
-    return found[-MAX_REQUESTS:]
+                found.append(text)
+    return bounded(found)
+
+
+def codex_user_text(row: object) -> Optional[str]:
+    """The text of a rollout row when it is a message the user typed (`event_msg` / `item_completed` / `UserMessage`),
+    else None."""
+    payload = row.get("payload") if isinstance(row, dict) and row.get("type") == "event_msg" else None
+    if not isinstance(payload, dict) or payload.get("type") != "item_completed":
+        return None
+    item = payload.get("item")
+    if not isinstance(item, dict) or item.get("type") != "UserMessage" or not isinstance(item.get("content"), list):
+        return None
+    texts = [p.get("text") for p in item["content"] if isinstance(p, dict) and p.get("type") == "text"]
+    return "\n".join(t for t in texts if isinstance(t, str)).strip() or None
+
+
+def codex_requests(transcript_path: Optional[str]) -> List[str]:
+    """What the user asked in a Codex session, oldest first, from its rollout file (one JSON object per line). Codex
+    0.176 records each message the user typed as an `event_msg` whose `item_completed` item is a `UserMessage`; the
+    `response_item` messages with role `user` also carry the context Codex adds itself (`<environment_context>`,
+    AGENTS.md), so they are not read. The last 20, each cut at 4,000 characters."""
+    found: List[str] = []
+    try:
+        file = open(transcript_path or "", encoding="utf-8", errors="replace")
+    except (OSError, TypeError, ValueError):
+        return found
+    with file:
+        for line in file:
+            if '"UserMessage"' not in line:
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            text = codex_user_text(row)
+            if text:
+                found.append(text)
+    return bounded(found)

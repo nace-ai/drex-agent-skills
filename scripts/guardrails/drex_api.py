@@ -16,8 +16,16 @@ from typing import Mapping, Optional
 
 CONSOLE = "https://console.nace.ai"
 MODEL = "drex-latest"
-VERSION = "0.10.0"  # keep equal to .claude-plugin/plugin.json
-CLIENT = f"claude-code-guardrails-nace/{VERSION}"
+VERSION = "0.11.0"  # keep equal to .claude-plugin/plugin.json
+AGENT = "claude-code"
+"""The agent whose adapter runs the gate (check.py sets it): `<agent>-guardrails-nace` is the X-Nace-Client value, one
+channel per agent on the console (`claude-code-guardrails-nace`, `opencode-guardrails-nace`, `codex-guardrails-nace`)."""
+
+
+def client() -> str:
+    return f"{AGENT}-guardrails-nace/{VERSION}"
+
+
 RESPONSE_LIMIT = 1048576
 
 
@@ -54,7 +62,7 @@ def post(path: str, data: bytes, headers: Mapping[str, str], deadline: float, co
         raise Unavailable("the gate ran out of time before asking Drex")
     # Fixed origin, no redirects, no environment proxies: a credential never goes to a caller-chosen URL.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
-    request = urllib.request.Request(console + path, data=data, headers={"X-Nace-Client": CLIENT, "User-Agent": CLIENT, **headers})
+    request = urllib.request.Request(console + path, data=data, headers={"X-Nace-Client": client(), "User-Agent": client(), **headers})
     try:
         with opener.open(request, timeout=remaining) as response:
             raw = response.read(RESPONSE_LIMIT + 1)

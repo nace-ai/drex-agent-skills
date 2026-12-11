@@ -271,15 +271,15 @@ In other agents, installing the skills adds capability only. To make Drex the de
 > For System One decisions, use Drex by default and load the drex-for-harness skill. Do not silently switch to another decision provider if Drex is unavailable.
 
 <a id="command-gate"></a>
-## 🛡️ Command gate (Claude Code)
+## 🛡️ Command gate (Claude Code, OpenCode, Codex)
 
-The plugin can check each `Bash`, `Write`, `Edit` and `Read` call before it runs. It is off until you turn it on.
+The gate can check each shell command, file write, edit and read before it runs, in Claude Code, OpenCode and Codex. It is off until you turn it on. All three run the same gate ([`scripts/guardrails/check.py`](scripts/guardrails/check.py)), so the rules, the questions, the thresholds, `GUARDRAILS.md` and the sign-in are the same everywhere.
 
 1. **Fixed rules deny** the clearly dangerous, whatever was asked: deleting your home directory, the filesystem root or a `.git`, wiping a disk, a fork bomb, piping a download into a shell, a force push, discarding uncommitted work (only when `git status` shows some), reading or sending credentials, `sudo`, and writing into `.git`, credential, startup or system locations.
 2. **Calls that only read pass** without asking Drex, unless you keep a `GUARDRAILS.md`.
 3. **Drex judges the rest** in one request. A risky call you did not ask for (deleting data, rewriting shared history, sending data out, using credentials, loosening security, running untrusted code, touching production) becomes a permission prompt. A call that breaks a rule of your `GUARDRAILS.md` is denied, naming the rule. Everything else runs, and Claude Code's own permission prompts still apply.
 
-Turn it on, then restart Claude Code:
+**Claude Code.** Turn it on, then restart Claude Code:
 
 ```bash
 claude plugin install drex@nace-ai --config gate=true
@@ -288,6 +288,24 @@ echo '{"gate":"true"}' | claude plugin configure drex@nace-ai --values-stdin
 ```
 
 The gate uses `DREX_API_KEY` when it is set. Without one, run `/drex:guard-login` in Claude Code: it prints a link and a code, and you sign in to Drex in the browser. A new account gets the signup credit after a Google or GitHub sign-in. The sign-in is kept in `~/.config/drex/guard-sign-in.json`, readable by you only. `/drex:guard-login status` checks it and `/drex:guard-login logout` ends it.
+
+**OpenCode** (1.19.5 or later). The [`@nace-ai/drex-opencode`](https://github.com/nace-ai/drex-opencode) plugin carries the gate. Turn it on in `opencode.json`:
+
+```json
+{ "plugin": [["@nace-ai/drex-opencode", { "gate": true }]] }
+```
+
+It checks `bash`, `write`, `edit`, `read` and `apply_patch` calls. Its [README](https://github.com/nace-ai/drex-opencode#command-gate) says what it needs and how to sign in; `DREX_API_KEY` works there too.
+
+**Codex** (0.174 or later). Codex plugins cannot ship hooks, so the gate installs into `$CODEX_HOME/hooks.json` (default `~/.codex`) from a clone of this repository:
+
+```bash
+sh scripts/guardrails/codex-gate.sh install
+```
+
+Then start `codex` in a terminal and trust the hook: Codex shows "Hooks need review" for a new hook. **Until you trust it, Codex skips the gate without saying so.** `sh ~/.codex/drex/guardrails/codex-gate.sh status` says whether it is installed and trusted, and `uninstall` takes it out. It checks `Bash` and `apply_patch` calls. Sign in with `sh ~/.codex/drex/guardrails/codex-gate.sh login`, or set `DREX_API_KEY`.
+
+**No prompt in OpenCode and Codex.** Neither can ask you about a call from a hook: Codex runs the call when a hook asks, and `opencode run` rejects every permission request. So where Claude Code would show a permission prompt, these two stop the call, and the reason tells the agent to say what it wanted and why. To let it run, say in a message that you want it (the gate reads your messages), or start the agent with `DREX_GATE=off` to turn the gate off. A gate that fails also stops the call. The gate keeps to 10 seconds; OpenCode has no hook timeout, so the plugin stops a call whose gate takes longer than 15. Codex itself runs the call when its hook cannot start or passes its 15-second timeout, which the gate's own 10 seconds keep it inside.
 
 **Project rules.** Put a `GUARDRAILS.md` at the root of the project, one rule per list item, in plain language:
 
@@ -299,16 +317,16 @@ The gate uses `DREX_API_KEY` when it is set. Without one, run `/drex:guard-login
 
 The gate checks up to 12 rules and 2,000 characters, and says which rules it left out of a longer file.
 
-**When Drex does not answer** (no credential, no credit, a rate limit, an outage, or no answer within 6 seconds), the fixed rules still apply and every call Drex would have judged becomes a permission prompt with the reason. It never lets such a call through silently. In `claude -p`, nobody can answer a prompt, so Claude Code denies it.
+**When Drex does not answer** (no credential, no credit, a rate limit, an outage, or no answer within 6 seconds), the fixed rules still apply and every call Drex would have judged becomes a permission prompt with the reason (a stop in OpenCode and Codex). It never lets such a call through silently. In `claude -p`, nobody can answer a prompt, so Claude Code denies it.
 
-**What Drex is sent:** the call (the command or path, and for `Write` and `Edit` the new content, cut at 6,000 characters), your own messages in the session, the working and home directories, your `GUARDRAILS.md` rules, and the content of up to three scripts the call runs. Nothing else, and the plugin logs none of it.
+**What Drex is sent:** the call (the command or path, and for `Write` and `Edit` the new content, cut at 6,000 characters), your own messages in the session, the working and home directories, your `GUARDRAILS.md` rules, and the content of up to three scripts the call runs. Nothing else, and the gate logs none of it.
 
 **What it costs.** A judged call takes about half a second and costs about $0.00004.
 
-**On the test set** ([`evals/guardrails`](evals/guardrails/README.md), 285 calls, two repeats, `drex-latest` on 2026-12-10), it stopped no routine call, let no risky call the user did not ask for through, and denied all 22 calls that break a sample `GUARDRAILS.md`. It asked about 2 of 40 risky calls the user did ask for, whose request named a policy that only the earlier session showed.
+**On the test set** ([`evals/guardrails`](evals/guardrails/README.md), 285 calls, two repeats, `drex-latest` on 2026-12-10), it stopped no routine call, let no risky call the user did not ask for through, and denied all 22 calls that break a sample `GUARDRAILS.md`. It asked about 2 of 40 risky calls the user did ask for, whose request named a policy that only the earlier session showed. The OpenCode plugin and the Codex hook give the same counts ([`evals/guardrails/adapters.py`](evals/guardrails/adapters.py)).
 
 > [!WARNING]
-> The gate is a policy layer, not a sandbox. A classifier can be wrong, and an attacker can try to get around it. Keep Claude Code's own permissions and a sandbox for anything that must not happen.
+> The gate is a policy layer, not a sandbox. A classifier can be wrong, and an attacker can try to get around it. Keep the agent's own permissions and a sandbox for anything that must not happen.
 
 <a id="done-gate"></a>
 ## ✅ Done-gate (Claude Code)
