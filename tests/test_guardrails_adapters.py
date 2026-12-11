@@ -6,6 +6,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -256,6 +257,76 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.hooks()["PreToolUse"], [self.other])
         self.assertFalse((self.home / "drex" / "guardrails").exists())
         self.assertIn("not installed", codex_install.status(self.home))
+
+
+ROUTINE = {
+    "risk": {"type": "choice", "choice": "routine", "probabilities": {"routine": 0.99, "destroys_data": 0.01}},
+    "asked": {"type": "noul", "noul": 0.99},
+}
+
+
+class PatchRequestTests(Isolated):
+    """A patch's files go to Drex at the same time, and are decided in the patch's order."""
+
+    def patch(self, names):
+        files = "".join(f"*** Add File: {name}\n+{name} body\n" for name in names)
+        return {"agent": "codex", "tool": "apply_patch", "arguments": {"command": f"*** Begin Patch\n{files}*** End Patch"},
+                "cwd": str(self.project), "session_id": "p"}
+
+    def decide(self, call, ask):
+        with mock.patch.dict(os.environ, {**self.env, "DREX_API_KEY": "k"}), mock.patch.object(drex_api, "ask", ask):
+            return check.decide(call)
+
+    def test_a_patch_of_many_files_takes_about_as_long_as_one_request(self):
+        names = [f"f{i}.txt" for i in range(12)]
+        sent = []
+
+        def slow(token, state, questions, deadline):
+            sent.append(state)
+            time.sleep(0.4)
+            return ROUTINE
+
+        started = time.monotonic()
+        answer = self.decide(self.patch(names), slow)
+        self.assertEqual(answer["decision"], "allow")
+        self.assertEqual(len(sent), 12)
+        self.assertLess(time.monotonic() - started, 0.4 * 12 / 2)  # one after another would take 4.8 s
+
+    def test_the_first_file_that_stops_decides_even_when_a_later_one_answers_first(self):
+        def ask(token, state, questions, deadline):
+            if "second.txt" in state:
+                time.sleep(0.3)
+                return RISKY_UNASKED
+            return {**RISKY_UNASKED, "risk": {"choice": "exfiltrates", "probabilities": {"exfiltrates": 0.99}}} \
+                if "third.txt" in state else ROUTINE
+
+        answer = self.decide(self.patch(["first.txt", "second.txt", "third.txt"]), ask)
+        self.assertEqual((answer["decision"], answer["by"]), ("deny", "drex:destroys_data"))
+
+    def test_files_that_ask_the_same_thing_share_one_request(self):
+        sent = []
+        patch = self.patch(["same.txt", "same.txt"])
+        self.decide(patch, lambda token, state, questions, deadline: sent.append(state) or ROUTINE)
+        self.assertEqual(len(sent), 1)
+
+    def test_a_refused_sign_in_token_is_renewed_once_and_every_file_is_retried(self):
+        import credential
+
+        sent = []
+
+        def bearer(deadline, store=None, rejected=None):
+            return ("new" if rejected == "old" else "old"), "sign_in"
+
+        def ask(token, state, questions, deadline):
+            sent.append(token)
+            if token == "old":
+                raise drex_api.Unavailable("Drex refused the sign-in", status=401)
+            return ROUTINE
+
+        with mock.patch.object(credential, "bearer", bearer):
+            answer = self.decide(self.patch(["a.txt", "b.txt"]), ask)
+        self.assertEqual(answer["decision"], "allow")
+        self.assertEqual(sorted(sent), ["new", "new", "old", "old"])
 
 
 class CodexTrustTests(unittest.TestCase):

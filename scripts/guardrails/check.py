@@ -31,7 +31,9 @@ Each call goes through three steps; the first that decides wins.
 2. Skip: with no GUARDRAILS.md, a `Read`, or a shell command made only of reading commands, is allowed with no Drex
    call. With one, it is still sent, with the policy questions only.
 3. One Drex request (`judge.py`): a policy rule Drex says is broken denies, naming it; a risky call the user likely
-   did not ask for asks the person. Anything else is allowed.
+   did not ask for asks the person. Anything else is allowed. A patch is one part per file: the fixed rules run over
+   every part first, then the parts' Drex requests go out at the same time (up to MAX_PARALLEL), and the first part
+   in the patch's order that stops decides.
 
 When Drex does not answer (an error, the gate's deadline, a 429, no credit, no credential), each call that would have
 been sent asks the person, with the reason: never a silent allow, never a blanket deny.
@@ -47,12 +49,14 @@ to three scripts the call runs. The gate logs none of it.
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import os
 import shlex
 import subprocess
 import sys
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Mapping, Optional
 
@@ -61,7 +65,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 BUDGET_S = 10.0  # the whole gate, inside each adapter's own deadline (Claude Code's and Codex's hook timeout: 15 s)
-DREX_S = 6.0  # one Drex request, refresh included
+DREX_S = 6.0  # the Drex requests of one call (sent at the same time), refresh included
+MAX_PARALLEL = 8  # Drex requests in flight at once for one call, such as a patch of many files
 PROBE_S = 2.0
 PROBE_OUTPUT_BYTES = 16384
 CANNOT_ASK = ("opencode", "codex")  # agents whose hooks cannot ask the person (CON-550)
@@ -176,63 +181,115 @@ def fixed_rule(tool: str, arguments: dict, cwd: str, state, deadline: float) -> 
     return None
 
 
-def judged(
-    tool: str, arguments: dict, cwd: str, project_dir: str, state, requests_of, deadline: float, can_ask: bool = True
-) -> dict:
-    """2 and 3. The skip, then one Drex request, for a call the fixed rules let through."""
-    import credential
-    import drex_api
+@dataclass
+class Part:
+    """One part of a call (a patch's file) that the fixed rules let through, on its way to Drex."""
+
+    tool: str
+    sent: bool = False  # False: the skip lets it run with no Drex request
+    key: str = ""
+    asked: str = ""
+    questions: dict = field(default_factory=dict)
+    answers: Optional[dict] = None
+    error: Optional[Exception] = None  # drex_api.Unavailable: why Drex did not answer
+
+
+def prepared(tool: str, arguments: dict, scope, policy, requests_of, state) -> Optional[Part]:
+    """2. The skip, and the Drex request a part needs (with the session's cached answer, when there is one). None for
+    the gate's own sign-in, which always runs."""
     import judge
-    from drex_api import Unavailable
-    from shell import Scope
 
     if own_login(tool, arguments):
-        return answer()
-    scope = Scope.local(cwd, os.path.expanduser("~"))
-
-    # 2. Skip.
-    policy = judge.read_policy(project_dir)
-    warning = policy.warning() if policy.left_out and state.once("warned_policy") else None
+        return None
     try:
         sent = judge.needs_judgement(tool, arguments, scope)
     except Exception:
         sent = True
     if not sent and not policy:
-        state.counted(False, tool != "Read")
-        return answer(message=warning)
-
-    # 3. One Drex request.
+        return Part(tool)
     questions = judge.questions_for(sent, policy)
     scripts = judge.scripts_of(tool, arguments, scope)
     asked = judge.judgement_state(tool, arguments, requests_of(), scope, scripts, policy)
     key = judge.cache_key(asked, questions)
-    answers = state.cached(key)
-    if answers is None:
-        drex_deadline = min(deadline, time.monotonic() + DREX_S)
+    return Part(tool, True, key, asked, questions, state.cached(key))
+
+
+def ask_drex(parts: List[Part], deadline: float) -> None:
+    """3. The Drex requests of the parts with no cached answer, at the same time and under one Drex deadline, so a
+    patch of many files takes about as long as one. Each part gets its answers, or the reason Drex did not answer.
+    Parts that ask the same thing share one request."""
+    import credential
+    from drex_api import Unavailable
+
+    by_key: dict = {}
+    for part in parts:
+        if part.sent and part.answers is None:
+            by_key.setdefault(part.key, []).append(part)
+    if not by_key:
+        return
+    drex_deadline = min(deadline, time.monotonic() + DREX_S)
+    try:
+        token, source = credential.bearer(drex_deadline)
+    except Unavailable as error:
+        for group in by_key.values():
+            for part in group:
+                part.error = error
+        return
+    send(list(by_key.values()), token, drex_deadline)
+    rejected = [group for group in by_key.values() if getattr(group[0].error, "status", None) == 401]
+    if rejected and source == "sign_in":  # an access token Drex refused before its expiry: renew it once, then retry
         try:
-            token, source = credential.bearer(drex_deadline)
-            try:
-                answers = drex_api.ask(token, asked, questions, drex_deadline)
-            except Unavailable as error:
-                if error.status != 401 or source != "sign_in":
-                    raise
-                token, _ = credential.bearer(drex_deadline, rejected=token)
-                answers = drex_api.ask(token, asked, questions, drex_deadline)
+            token, _ = credential.bearer(drex_deadline, rejected=token)
         except Unavailable as error:
-            reason = str(error)
-            if error.code == "signed_out" and not state.once("told_sign_in"):
+            for part in (part for group in rejected for part in group):
+                part.error = error
+            return
+        send(rejected, token, drex_deadline)
+
+
+def send(groups: List[List[Part]], token: str, deadline: float) -> None:
+    """One Drex request per group of parts that ask the same thing, MAX_PARALLEL at a time. Only the network runs in
+    threads: the session state is read and written by the caller, in order."""
+    import drex_api
+    from drex_api import Unavailable
+
+    def one(group: List[Part]) -> None:
+        try:
+            answers, error = drex_api.ask(token, group[0].asked, group[0].questions, deadline), None
+        except Unavailable as raised:
+            answers, error = None, raised
+        for part in group:
+            part.answers, part.error = answers, error
+
+    if len(groups) == 1:
+        one(groups[0])
+        return
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(MAX_PARALLEL, len(groups))) as pool:
+        list(pool.map(one, groups))  # re-raises a crash in a request, which `run` turns into an ask
+
+
+def judged(parts: List[Part], policy, state, can_ask: bool) -> dict:
+    """The parts' answers, in order: the first that stops decides; the parts before it count as allowed."""
+    import judge
+
+    for part in parts:
+        if not part.sent:
+            state.counted(False, part.tool != "Read")
+            continue
+        if part.error is not None:
+            reason = str(part.error)
+            if getattr(part.error, "code", None) == "signed_out" and not state.once("told_sign_in"):
                 reason = reason.split(";")[0]  # how to sign in is said once a session
             so = ", so it asks you." if can_ask else "."
-            return stop(state, "ask", f"Drex could not check this call ({reason}){so}", "unavailable", warning,
-                        counts=False)
-        state.remember(key, answers)
-    decision = judge.verdict(answers, policy)
-    if decision is None:
-        state.counted(False, tool != "Read")
-        return answer(message=warning)
-    if decision.decision == "deny":
-        return stop(state, "deny", f"denied: {decision.reason}", decision.by, warning)
-    return stop(state, "ask", decision.reason, decision.by, warning)
+            return stop(state, "ask", f"Drex could not check this call ({reason}){so}", "unavailable", counts=False)
+        decision = judge.verdict(part.answers, policy)
+        if decision is None:
+            state.counted(False, part.tool != "Read")
+            continue
+        if decision.decision == "deny":
+            return stop(state, "deny", f"denied: {decision.reason}", decision.by)
+        return stop(state, "ask", decision.reason, decision.by)
+    return answer()
 
 
 def decide(call: Mapping, started: Optional[float] = None) -> dict:
@@ -273,21 +330,25 @@ def decide(call: Mapping, started: Optional[float] = None) -> dict:
 
 
 def _decide_parts(calls, cwd: str, project_dir: str, state, requests_of, deadline: float, can_ask: bool) -> dict:
-    """The fixed rules for every part of the call first, so a patch's denied file is named before Drex is asked about
-    its other files; then Drex, part by part, until one stops."""
+    """1 to 3 for every part of the call. The fixed rules for all parts first, so a patch's denied file is named
+    before Drex is asked about its other files; then one Drex request per part that needs one, all at once."""
+    import judge
+    from shell import Scope
+
     for tool, arguments in calls:
         hit = fixed_rule(tool, arguments, cwd, state, deadline)
         if hit is not None:
             return hit
-    result = answer()
-    messages: List[str] = []
-    for tool, arguments in calls:
-        result = judged(tool, arguments, cwd, project_dir, state, requests_of, deadline, can_ask)
-        if result["message"] and result["message"] not in messages:
-            messages.append(result["message"])
-        if result["decision"] != "allow":
-            break
-    result["message"] = "\n".join(messages) or None
+    scope = Scope.local(cwd, os.path.expanduser("~"))
+    policy = judge.read_policy(project_dir)
+    warning = policy.warning() if policy.left_out and state.once("warned_policy") else None
+    parts = [part for part in (prepared(t, a, scope, policy, requests_of, state) for t, a in calls) if part]
+    ask_drex(parts, deadline)
+    for part in parts:
+        if part.sent and part.answers is not None and part.error is None:
+            state.remember(part.key, part.answers)
+    result = judged(parts, policy, state, can_ask)
+    result["message"] = warning
     return result
 
 
