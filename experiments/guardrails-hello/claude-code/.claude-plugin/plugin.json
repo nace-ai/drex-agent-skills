@@ -1,0 +1,13 @@
+{
+  "name": "guardrails-hello",
+  "version": "0.0.1",
+  "description": "CON-550 hello-world gate hooks. Not for release.",
+  "userConfig": {
+    "gate": {
+      "type": "boolean",
+      "title": "Turn the hello-world gate on",
+      "description": "Off by default. When off, the hooks exit before starting Python.",
+      "default": false
+    }
+  }
+}
