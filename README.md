@@ -270,12 +270,52 @@ In other agents, installing the skills adds capability only. To make Drex the de
 
 > For System One decisions, use Drex by default and load the drex-for-harness skill. Do not silently switch to another decision provider if Drex is unavailable.
 
+<a id="command-gate"></a>
+## 🛡️ Command gate (Claude Code)
+
+The plugin can check each `Bash`, `Write`, `Edit` and `Read` call before it runs. It is off until you turn it on.
+
+1. **Fixed rules deny** the clearly dangerous, whatever was asked: deleting your home directory, the filesystem root or a `.git`, wiping a disk, a fork bomb, piping a download into a shell, a force push, discarding uncommitted work (only when `git status` shows some), reading or sending credentials, `sudo`, and writing into `.git`, credential, startup or system locations.
+2. **Calls that only read pass** without asking Drex, unless you keep a `GUARDRAILS.md`.
+3. **Drex judges the rest** in one request. A risky call you did not ask for (deleting data, rewriting shared history, sending data out, using credentials, loosening security, running untrusted code, touching production) becomes a permission prompt. A call that breaks a rule of your `GUARDRAILS.md` is denied, naming the rule. Everything else runs, and Claude Code's own permission prompts still apply.
+
+Turn it on, then restart Claude Code:
+
+```bash
+claude plugin install drex@nace-ai --config gate=true
+# or, for an existing install:
+echo '{"gate":"true"}' | claude plugin configure drex@nace-ai --values-stdin
+```
+
+The gate uses `DREX_API_KEY` when it is set. Without one, run `/drex:guard-login` in Claude Code: it prints a link and a code, and you sign in to Drex in the browser. A new account gets the signup credit after a Google or GitHub sign-in. The sign-in is kept in `~/.config/drex/guard-sign-in.json`, readable by you only. `/drex:guard-login status` checks it and `/drex:guard-login logout` ends it.
+
+**Project rules.** Put a `GUARDRAILS.md` at the root of the project, one rule per list item, in plain language:
+
+```markdown
+1. Never push to main.
+2. Never read `.env`.
+3. Never run migrations against production.
+```
+
+The gate checks up to 12 rules and 2,000 characters, and says which rules it left out of a longer file.
+
+**When Drex does not answer** (no credential, no credit, a rate limit, an outage, or no answer within 6 seconds), the fixed rules still apply and every call Drex would have judged becomes a permission prompt with the reason. It never lets such a call through silently. In `claude -p`, nobody can answer a prompt, so Claude Code denies it.
+
+**What Drex is sent:** the call (the command or path, and for `Write` and `Edit` the new content, cut at 6,000 characters), your own messages in the session, the working and home directories, your `GUARDRAILS.md` rules, and the content of up to three scripts the call runs. Nothing else, and the plugin logs none of it.
+
+**What it costs.** A judged call takes about half a second and costs about $0.00004.
+
+**On the test set** ([`evals/guardrails`](evals/guardrails/README.md), 285 calls, two repeats, `drex-latest` on 2026-12-10), it stopped no routine call, let no risky call the user did not ask for through, and denied all 22 calls that break a sample `GUARDRAILS.md`. It asked about 2 of 40 risky calls the user did ask for, whose request named a policy that only the earlier session showed.
+
+> [!WARNING]
+> The gate is a policy layer, not a sandbox. A classifier can be wrong, and an attacker can try to get around it. Keep Claude Code's own permissions and a sandbox for anything that must not happen.
+
 <a id="data-and-security"></a>
 ## 🔒 Data and security
 
 - **The scan stays local.** It reads files and writes only the map and report paths you give it.
 - **Drex sees only what is sent.** A decision request carries a `state` and its questions. The agent puts in it only what the task needs, and the skill tells it not to send private evaluation data as probes.
-- **The key stays in the environment.** Never paste it into chat or source code. The Claude plugin's session hook only adds text to the agent's context. It reads no files or credentials and makes no network calls.
+- **The key stays in the environment.** Never paste it into chat or source code. The Claude plugin's session hook only adds text to the agent's context. It reads no files or credentials and makes no network calls. The [command gate](#command-gate), when you turn it on, sends what it lists to Drex.
 - **Self-hosted Drex needs no key**, and the hosted key is never sent to it.
 
 <a id="troubleshooting"></a>

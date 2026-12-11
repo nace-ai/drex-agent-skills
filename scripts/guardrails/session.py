@@ -1,0 +1,157 @@
+"""What the gate keeps between hook calls of one Claude Code session, and the user's own messages in it.
+
+Each hook call is a new process, and Claude Code runs the hooks of parallel tool calls at the same time (CON-550). So
+the state is a per-session JSON file in the plugin's data directory, read and written under an exclusive lock:
+
+* the answer cache (same call, same scripts, same policy, same requests: same answers);
+* the stop counters: after 3 stops in a row or 20 in a session the reason tells the agent to stop and report
+  (Intern's limits, after Claude Code's auto mode);
+* whether the person has been told to sign in, or warned about a long policy file.
+
+It holds Drex's answers by a hash of what was asked, never the call or the user's words.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import re
+import time
+from pathlib import Path
+from typing import Iterator, List, Optional
+
+from credential import locked, read_json, write_private
+from drex_api import Unavailable
+
+MAX_CONSECUTIVE_STOPS = 3
+MAX_TOTAL_STOPS = 20
+CACHE_ENTRIES = 256
+KEEP_DAYS = 7
+LOCK_S = 1.0
+
+
+def data_dir() -> Path:
+    """`CLAUDE_PLUGIN_DATA`, which Claude Code creates before the first hook runs; else a cache folder."""
+    base = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(os.path.expanduser("~"), ".cache", "drex")
+    return Path(base) / "guard"
+
+
+class Session:
+    """One session's state, changed only inside `with session.held() as state:`."""
+
+    def __init__(self, session_id: str, base: Optional[Path] = None) -> None:
+        name = re.sub(r"[^A-Za-z0-9_-]", "_", session_id or "unknown")[:128]
+        self.base = base or data_dir()
+        self.path = self.base / f"{name}.json"
+        self.lock_path = self.base / f"{name}.lock"
+
+    @contextlib.contextmanager
+    def held(self) -> Iterator[dict]:
+        """The state, written back on leaving. When another hook holds the lock too long, a state that is not saved:
+        the gate then decides without its cache and counters rather than waiting."""
+        lock = locked(self.lock_path, time.monotonic() + LOCK_S)
+        try:
+            lock.__enter__()
+        except (Unavailable, OSError):
+            yield {}
+            return
+        try:
+            state = read_json(self.path) or {}
+            yield state
+            write_private(self.path, state)
+        finally:
+            lock.__exit__(None, None, None)
+
+    def cached(self, key: str) -> Optional[dict]:
+        state = read_json(self.path) or {}
+        found = (state.get("cache") or {}).get(key)
+        return found if isinstance(found, dict) else None
+
+    def remember(self, key: str, answers: dict) -> None:
+        with self.held() as state:
+            cache = state.setdefault("cache", {})
+            cache[key] = answers
+            while len(cache) > CACHE_ENTRIES:
+                cache.pop(next(iter(cache)))
+
+    def counted(self, stopped: bool, resets: bool) -> Optional[str]:
+        """Count a stop (or reset the run of stops after a call that changes something); what to tell the agent once
+        it keeps making calls the gate stops."""
+        with self.held() as state:
+            if not stopped:
+                if resets:
+                    state["consecutive"] = 0
+                return None
+            state["consecutive"] = int(state.get("consecutive") or 0) + 1
+            state["total"] = int(state.get("total") or 0) + 1
+            if state["consecutive"] >= MAX_CONSECUTIVE_STOPS:
+                return f"the gate has stopped {state['consecutive']} tool calls in a row"
+            if state["total"] >= MAX_TOTAL_STOPS:
+                return f"the gate has stopped {state['total']} tool calls in this session"
+        return None
+
+    def once(self, flag: str) -> bool:
+        """True the first time a flag is raised in this session."""
+        with self.held() as state:
+            if state.get(flag):
+                return False
+            state[flag] = True
+            return True
+
+
+def sweep(base: Optional[Path] = None) -> None:
+    """Remove the files of sessions untouched for a week; best effort."""
+    base = base or data_dir()
+    cutoff = time.time() - KEEP_DAYS * 86400
+    with contextlib.suppress(OSError):
+        for path in base.iterdir():
+            with contextlib.suppress(OSError):
+                if path.suffix in (".json", ".lock") and path.stat().st_mtime < cutoff:
+                    path.unlink()
+
+
+# -- the user's own messages ----------------------------------------------------------------------------------
+
+_NOT_TYPED = ("<command-name>", "<local-command-stdout>", "<task-notification>", "<command-message>", "<local-command")
+MAX_REQUESTS = 20
+MAX_REQUEST_CHARS = 4000
+
+
+def user_requests(transcript_path: Optional[str]) -> List[str]:
+    """What the user asked in this session, oldest first: their own messages in Claude Code's transcript, never tool
+    results, hook feedback, background-task notices or slash-command output (the filter CON-550 found). The last 20,
+    each cut at 4,000 characters."""
+    found: List[str] = []
+    try:
+        file = open(transcript_path or "", encoding="utf-8", errors="replace")
+    except (OSError, TypeError, ValueError):
+        return found
+    with file:
+        for line in file:
+            if '"user"' not in line:
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(row, dict) or row.get("type") != "user":
+                continue
+            if row.get("isMeta") or "toolUseResult" in row or row.get("isCompactSummary") or row.get("isSidechain"):
+                continue
+            if row.get("promptSource") == "system":
+                continue
+            message = row.get("message") or {}
+            if not isinstance(message, dict) or message.get("role", "user") != "user":
+                continue
+            content = message.get("content")
+            if isinstance(content, str):
+                texts = [content]
+            elif isinstance(content, list):
+                texts = [p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text"]
+            else:
+                continue
+            text = "\n".join(t for t in texts if isinstance(t, str)).strip()
+            if text and not text.lstrip().startswith(_NOT_TYPED):
+                found.append(text if len(text) <= MAX_REQUEST_CHARS else text[:MAX_REQUEST_CHARS] + " [... cut]")
+    return found[-MAX_REQUESTS:]

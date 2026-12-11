@@ -581,7 +581,7 @@ class TransportAndCheckTests(OfflineTestCase):
         self.assert_private(stdout)
         opener.open.assert_called_once()
         req = opener.open.call_args.args[0]
-        self.assertEqual(req.full_url, "https://drex.nace.ai/v1/models")
+        self.assertEqual(req.full_url, "https://console.nace.ai/v1/models")
         self.assertEqual(req.get_method(), "GET")
         self.assertIsNone(req.data)
         self.assertEqual(req.get_header("Authorization"), "Bearer " + SYNTHETIC_KEY)
@@ -626,7 +626,7 @@ class TransportAndCheckTests(OfflineTestCase):
         req = urllib.request.Request(drex.BASE_URL + "/v1/models")
         for status in (301, 302, 303, 307, 308):
             for target in ("https://example.invalid/steal", drex.BASE_URL + "/other",
-                           "http://drex.nace.ai/plaintext"):
+                           "http://console.nace.ai/plaintext"):
                 with self.subTest(status=status, target=target):
                     self.assertIsNone(handler.redirect_request(req, None, status, "redirect", {}, target))
         self.network.assert_not_called()
@@ -725,7 +725,7 @@ class JudgeAndResponseTests(OfflineTestCase):
         self.assertEqual((code, stderr), (0, ""))
         self.assertEqual(json.loads(stdout), result)
         req = opener.open.call_args.args[0]
-        self.assertEqual(req.full_url, "https://drex.nace.ai/v1/systemone")
+        self.assertEqual(req.full_url, "https://console.nace.ai/v1/systemone")
         self.assertEqual(req.get_method(), "POST")
         self.assertEqual(req.get_header("Content-type"), "application/json")
         self.assertEqual(json.loads(req.data), valid_body())
@@ -970,7 +970,7 @@ class ModelsCommandTests(OfflineTestCase):
         self.assert_private(stdout)
         self.assertNotIn(PRIVATE_SERVER, stdout)
         req = opener.open.call_args.args[0]
-        self.assertEqual(req.full_url, "https://drex.nace.ai/v1/models")
+        self.assertEqual(req.full_url, "https://console.nace.ai/v1/models")
         self.assertEqual(req.get_method(), "GET")
         self.assertIsNone(req.data)
         self.assertEqual(req.get_header("Authorization"), "Bearer " + SYNTHETIC_KEY)
