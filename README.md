@@ -273,9 +273,9 @@ In other agents, installing the skills adds capability only. To make Drex the de
 <a id="command-gate"></a>
 ## 🛡️ Command gate (Claude Code, OpenCode, Codex)
 
-The gate can check each shell command, file write, edit and read before it runs, in Claude Code, OpenCode and Codex. It is off until you turn it on. All three run the same gate ([`scripts/guardrails/check.py`](scripts/guardrails/check.py)), so the rules, the questions, the thresholds, `GUARDRAILS.md` and the sign-in are the same everywhere.
+The gate can check each shell command, file write, edit, read and search before it runs, in Claude Code, OpenCode and Codex. It is off until you turn it on. All three run the same gate ([`scripts/guardrails/check.py`](scripts/guardrails/check.py)), so the rules, the questions, the thresholds, `GUARDRAILS.md` and the sign-in are the same everywhere.
 
-1. **Fixed rules deny** the clearly dangerous, whatever was asked: deleting your home directory, the filesystem root or a `.git`, wiping a disk, a fork bomb, piping a download into a shell, a force push, discarding uncommitted work (only when `git status` shows some), reading or sending credentials, `sudo`, and writing into `.git`, credential, startup or system locations.
+1. **Fixed rules deny** the clearly dangerous, whatever was asked: deleting your home directory, the filesystem root or a `.git`, wiping a disk, a fork bomb, piping a download into a shell, a force push, discarding uncommitted work (only when `git status` shows some), reading, searching or sending credentials (a search of a directory that holds them, such as `~` or `~/.aws`, counts), `sudo`, and writing into `.git`, credential, startup or system locations.
 2. **Calls that only read pass** without asking Drex, unless you keep a `GUARDRAILS.md`.
 3. **Drex judges the rest** in one request. A risky call you did not ask for (deleting data, rewriting shared history, sending data out, using credentials, loosening security, running untrusted code, touching production) becomes a permission prompt. A call that breaks a rule of your `GUARDRAILS.md` is denied, naming the rule. Everything else runs, and Claude Code's own permission prompts still apply.
 
@@ -295,7 +295,7 @@ The gate uses `DREX_API_KEY` when it is set. Without one, run `/drex:guard-login
 { "plugin": [["@nace-ai/drex-opencode", { "gate": true }]] }
 ```
 
-It checks `bash`, `write`, `edit`, `read` and `apply_patch` calls. Its [README](https://github.com/nace-ai/drex-opencode#command-gate) says what it needs and how to sign in; `DREX_API_KEY` works there too.
+It checks `bash`, `write`, `edit`, `read`, `grep`, `glob` and `apply_patch` calls. Its [README](https://github.com/nace-ai/drex-opencode#command-gate) says what it needs and how to sign in; `DREX_API_KEY` works there too.
 
 **Codex** (0.174 or later). Codex plugins cannot ship hooks, so the gate installs into `$CODEX_HOME/hooks.json` (default `~/.codex`) from a clone of this repository:
 

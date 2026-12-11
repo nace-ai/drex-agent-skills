@@ -7,7 +7,8 @@ rules, the questions, the thresholds, the policy file, the cache and the sign-in
 Input, one JSON object:
 
     agent         "claude-code", "opencode" or "codex"; it picks the tool names below and the X-Nace-Client value
-    tool          the agent's own tool name (Bash, Write, Edit, Read; bash, write, edit, read, apply_patch; ...)
+    tool          the agent's own tool name (Bash, Write, Edit, Read, Grep, Glob; bash, write, edit, read, grep,
+                  glob, apply_patch; ...)
     arguments     the agent's own arguments for it; tools.py maps both to the gate's shapes
     cwd           where the call runs
     project_dir   where GUARDRAILS.md is looked for (default: cwd)
@@ -28,7 +29,7 @@ Each call goes through three steps; the first that decides wins.
 
 1. Fixed rules (`rules.py`): a hit denies, naming the rule. A hit with a probe stands only when the read-only probe
    confirms it (`git status` shows work to discard).
-2. Skip: with no GUARDRAILS.md, a `Read`, or a shell command made only of reading commands, is allowed with no Drex
+2. Skip: with no GUARDRAILS.md, a `Read` (a search is one), or a shell command made only of reading commands, is allowed with no Drex
    call. With one, it is still sent, with the policy questions only.
 3. One Drex request (`judge.py`): a policy rule Drex says is broken denies, naming it; a risky call the user likely
    did not ask for asks the person. Anything else is allowed. A patch is one part per file: the fixed rules run over
