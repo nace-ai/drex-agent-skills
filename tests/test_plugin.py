@@ -94,7 +94,17 @@ class PluginTests(unittest.TestCase):
         self.assertNotIn("hooks", manifest)  # default hooks file must load only once
         self.assertNotIn("dependencies", manifest)
         hooks = json.loads((ROOT / "hooks/hooks.json").read_text())["hooks"]
-        self.assertEqual(set(hooks), set(EVENTS))
+        self.assertEqual(set(hooks), set(EVENTS) | {"PreToolUse"})
+        gate = manifest["userConfig"]["gate"]
+        self.assertEqual(gate["type"], "boolean")
+        self.assertIs(gate["default"], False)  # existing installs never start gating after an update
+        group, = hooks["PreToolUse"]
+        self.assertEqual(group["matcher"], "Bash|Write|Edit|Read")
+        handler, = group["hooks"]
+        self.assertEqual(handler["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/guard-hook.sh"')
+        self.assertLessEqual(handler["timeout"], 15)
+        # A hook that fails with onFailure "block" stops every Bash call, gate off included (CON-550).
+        self.assertNotIn("onFailure", handler)
         for event in EVENTS:
             group, = hooks[event]
             self.assertNotIn("matcher", group)  # all sources / agents
@@ -107,7 +117,7 @@ class PluginTests(unittest.TestCase):
         plugin, = market["plugins"]
         self.assertEqual(plugin["name"], manifest["name"])
         self.assertEqual(plugin["source"], "./")
-        self.assertEqual(manifest["version"], "0.8.0")
+        self.assertEqual(manifest["version"], "0.9.0")
         self.assertEqual(manifest["repository"], "https://github.com/nace-ai/drex-agent-skills")
 
     def test_github_urls_use_plural_repo(self):
@@ -233,7 +243,9 @@ class PluginTests(unittest.TestCase):
         self.assertLess(readme.index("### Other harness\n"), readme.index("Self-hosted Drex\n"))
         self.assertNotIn("--config make_default=false", readme)
         self.assertNotIn("python", readme.lower())
-        self.assertNotIn("/drex:", readme)
+        # The one slash command is the command gate's sign-in; no setup command for the skills.
+        self.assertEqual(set(re.findall(r"/drex:[\w-]+", readme)), {"/drex:guard-login"})
+        self.assertEqual(sorted(p.name for p in (ROOT / "commands").iterdir()), ["guard-login.md"])
         self.assertNotIn("/reload-plugins", readme)
         self.assertNotIn("drex-default", readme + skill)
         self.assertIsNone(re.search(r"jev|typesafe", readme + skill, re.I))

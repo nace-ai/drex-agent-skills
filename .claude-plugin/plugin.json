@@ -1,6 +1,6 @@
 {
   "name": "drex",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Integrate Drex with coding agents, with an install-time option to make Drex the default decision model.",
   "author": {
     "name": "Nace AI",
@@ -14,6 +14,12 @@
       "type": "boolean",
       "title": "Make Drex the default System One model",
       "description": "Use Drex instead of other decision-model skills for System One judgments. Leaves your chat model unchanged. When off, add Drex capability without changing provider preferences.",
+      "default": false
+    },
+    "gate": {
+      "type": "boolean",
+      "title": "Drex command gate",
+      "description": "Check Bash, Write, Edit and Read calls before they run: fixed rules deny the clearly dangerous, and Drex asks you about risky calls you did not ask for and denies calls that break your GUARDRAILS.md. Needs DREX_API_KEY or /drex:guard-login. Sends the call, your messages and the scripts it runs to Drex.",
       "default": false
     }
   }
