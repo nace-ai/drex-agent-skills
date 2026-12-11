@@ -56,7 +56,15 @@ class Console:
             def log_message(self, *args):
                 pass
 
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Server(http.server.ThreadingHTTPServer):
+            # Join every handler on close, and stay quiet when a client the gate's deadline gave up on is gone:
+            # otherwise a late "Broken pipe" lands in whatever stderr a later test is capturing.
+            daemon_threads = False
+
+            def handle_error(self, request, client_address):
+                pass
+
+        self.server = Server(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
