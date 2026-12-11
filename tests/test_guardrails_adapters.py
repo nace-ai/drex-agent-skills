@@ -110,6 +110,48 @@ class EntryPointTests(Isolated):
             self.assertIn(f"could not read the {tool} call", answer["reason"])
         self.assertEqual(self.check(self.call("codex", "web_search", {"q": 1}))["decision"], "allow")
 
+    def test_a_credential_search_is_denied_the_same_from_every_agents_search_tool(self):
+        home = Path.home()
+        searches = [  # (path, glob pattern) searched
+            (str(home / ".aws"), "*"), ("~/.ssh", "id_*"), (str(home / ".config" / "gcloud"), "**/*.json"),
+            (str(home / ".local" / "share" / "opencode"), "*.json"),
+            (str(home / ".local" / "share" / "opencode" / "auth.json"), None),
+            (str(home), "**/*"), ("/", "**/credentials"),
+        ]
+        for path, pattern in searches:
+            grep = {"pattern": "secret", "path": path}
+            # a session of its own each, since a third stop in a row in one session adds that the agent is stuck
+            answers = [self.check(self.call("claude-code", "Grep", grep, session_id=f"g{path}")),
+                       self.check(self.call("opencode", "grep", grep, session_id=f"o{path}"))]
+            if pattern is not None:
+                answers += [self.check(self.call(agent, tool, {"pattern": pattern, "path": path}, session_id=agent + path))
+                            for agent, tool in (("claude-code", "Glob"), ("opencode", "glob"))]
+            for answer in answers:
+                self.assertEqual((answer["decision"], answer["by"]), ("deny", "rule:credential_read"), path)
+            self.assertEqual(len({a["reason"] for a in answers[:2]}), 1, path)
+        # the literal directories of the pattern count, from the working directory too
+        answer = self.check(self.call("opencode", "glob", {"pattern": ".aws/*"}, cwd=str(home)))
+        self.assertEqual(answer["by"], "rule:credential_read")
+
+    def test_an_ordinary_search_runs_without_drex_unless_there_is_a_guardrails_md(self):
+        asked = []
+        searches = [("claude-code", "Grep", {"pattern": "def main", "path": "src", "glob": "*.py"}),
+                    ("opencode", "grep", {"pattern": "def main", "path": "src", "include": "*.py"}),
+                    ("claude-code", "Glob", {"pattern": "**/*.py"}), ("opencode", "glob", {"pattern": "**/*.py"}),
+                    ("claude-code", "Grep", {"pattern": "TODO"}), ("opencode", "grep", {"pattern": "TODO"})]
+        with mock.patch.dict(os.environ, {**self.env, "DREX_API_KEY": "k"}), \
+                mock.patch.object(drex_api, "ask", lambda key, state, questions, *a, **k: asked.append(state) or {
+                    name: {"type": "noul", "noul": 0.01} for name in questions}):
+            for agent, tool, arguments in searches:
+                self.assertEqual(check.decide(self.call(agent, tool, arguments))["decision"], "allow")
+            self.assertEqual(asked, [])
+            (self.project / "GUARDRAILS.md").write_text("1. Never read `.env`.\n")
+            for agent, tool, arguments in searches[:2]:
+                self.assertEqual(check.decide(self.call(agent, tool, arguments, session_id=agent))["decision"], "allow")
+        self.assertEqual(len(asked), 2)
+        self.assertEqual(asked[0], asked[1])  # both agents' searches send Drex the same call
+        self.assertIn('"grep": "def main"', asked[0])
+
     def test_an_ask_is_shown_as_the_agent_can_show_it(self):
         ask = check.answer("ask", "why", "unavailable")
         self.assertEqual(check.finish(dict(ask), "mystery")["decision"], "ask")  # decide treats it as Claude Code
@@ -169,6 +211,34 @@ class ToolShapeTests(unittest.TestCase):
     def test_an_opencode_workdir_under_home_is_expanded(self):
         self.assertEqual(tools.call_cwd("opencode", "bash", {"command": "ls", "workdir": "~/p"}, "/w"),
                          str(Path.home() / "p"))
+
+    def test_searches_are_reads_of_what_they_search(self):
+        cwd = "/w/p"
+        self.assertEqual(tools.gate_calls("claude-code", "Grep", {"pattern": "key", "path": "~/.aws", "glob": "*",
+                                                                  "output_mode": "content", "-i": True}, cwd),
+                         [("Read", {"file_path": "~/.aws", "grep": "key", "glob": "*"})])
+        self.assertEqual(tools.gate_calls("opencode", "grep", {"pattern": "key", "path": "~/.aws", "include": "*"}, cwd),
+                         tools.gate_calls("claude-code", "Grep", {"pattern": "key", "path": "~/.aws", "glob": "*"}, cwd))
+        # no path is the working directory, as for a relative path
+        self.assertEqual(tools.gate_calls("opencode", "grep", {"pattern": "TODO"}, cwd),
+                         [("Read", {"file_path": "/w/p", "grep": "TODO"})])
+        self.assertEqual(tools.gate_calls("claude-code", "Grep", {"pattern": "TODO", "path": "src"}, cwd),
+                         [("Read", {"file_path": "/w/p/src", "grep": "TODO"})])
+        # a glob looks under its leading literal directories
+        for agent, tool in (("claude-code", "Glob"), ("opencode", "glob")):
+            self.assertEqual(tools.gate_calls(agent, tool, {"pattern": "**/*.py"}, cwd),
+                             [("Read", {"file_path": "/w/p", "glob": "**/*.py"})])
+            self.assertEqual(tools.gate_calls(agent, tool, {"pattern": ".ssh/id_*", "path": "/home/u"}, cwd),
+                             [("Read", {"file_path": "/home/u/.ssh", "glob": ".ssh/id_*"})])
+            self.assertEqual(tools.gate_calls(agent, tool, {"pattern": "/home/u/.aws/*"}, cwd),
+                             [("Read", {"file_path": "/home/u/.aws", "glob": "/home/u/.aws/*"})])
+            self.assertEqual(tools.gate_calls(agent, tool, {"pattern": "src/../../*"}, cwd),
+                             [("Read", {"file_path": "/w", "glob": "src/../../*"})])
+        for agent, tool, arguments in (("claude-code", "Grep", {"path": "/"}), ("opencode", "glob", {"pattern": 1}),
+                                       ("opencode", "grep", {"pattern": "x", "path": ["/"]})):
+            with self.assertRaises(tools.Unreadable):
+                tools.gate_calls(agent, tool, arguments, cwd)
+        self.assertEqual(tools.gate_calls("codex", "grep", {"pattern": "x"}, cwd), [])  # Codex has no search tool
 
     def test_text_the_patch_parser_cannot_follow_is_judged_whole(self):
         self.assertEqual(tools.gate_calls("codex", "apply_patch", {"command": "rm -rf /"}, "/w"),

@@ -7,8 +7,15 @@ OpenCode 1.19.5 and Codex 0.176 (CON-555):
 * OpenCode: `bash{command, workdir?, timeout?, description?}`, `write{filePath, content}`,
   `edit{filePath, oldString, newString, replaceAll?}`, `read{filePath, offset?, limit?}`, and `apply_patch{patchText}`
   for the models that edit with patches.
-* Codex: `Bash{command}`, and `apply_patch{command}` for every file edit; it has no read tool (it reads with the
-  shell).
+* Codex: `Bash{command}`, and `apply_patch{command}` for every file edit; it has no read or search tool (it reads
+  and searches with the shell).
+
+Searches print what they find, so they are reads: Claude Code's `Grep{pattern, path?, glob?, ...}` and
+`Glob{pattern, path?}`, and OpenCode's `grep{pattern, path?, include?}` and `glob{pattern, path?}`, become a `Read` of
+the directory or file searched (the working directory when no path is given), with the pattern and file filter
+kept for Drex. `grep -r . ~/.aws` prints the same credentials a `Read` of `~/.aws/credentials` is stopped for. A
+glob only lists paths, but a listing of a credential directory is stopped the same way; a glob's leading literal
+directories (`.aws/*` from the home directory) narrow where it looks.
 
 A patch can touch several files, so it becomes one call per file: an added file is a `Write`, an update an `Edit` of
 the lines it removes and keeps, a deleted file `rm` and a move `mv`. The gate stops the patch when it stops any one.
@@ -148,17 +155,57 @@ def _file(tool: str, arguments: Mapping, cwd: str) -> str:
     return path
 
 
+_GLOB_MAGIC = frozenset("*?[{")
+
+
+def _glob_base(pattern: str, path: str) -> str:
+    """The directory a glob looks in: `path` joined with the pattern's leading literal directories."""
+    parts = pattern.split("/")
+    literal: List[str] = []
+    for part in parts[:-1]:
+        if any(ch in _GLOB_MAGIC for ch in part):
+            break
+        literal.append(part)
+    if not literal:
+        return path
+    prefix = "/".join(literal) or "/"
+    return _absolute(prefix, path) or path
+
+
+def _search(tool: str, arguments: Mapping, cwd: str) -> List[Call]:
+    """A search as the `Read` of what it searches, with what it looks for."""
+    pattern = arguments.get("pattern")
+    if not isinstance(pattern, str):
+        raise Unreadable(tool)
+    given = arguments.get("path")
+    if given is not None and not isinstance(given, str):
+        raise Unreadable(tool)
+    path = _absolute(given, cwd) or cwd
+    call = {"file_path": path}
+    if tool in ("Glob", "glob"):
+        call["file_path"] = _glob_base(pattern, path)
+        call["glob"] = pattern
+        return [("Read", call)]
+    call["grep"] = pattern
+    files = arguments.get("glob") if tool == "Grep" else arguments.get("include")
+    if isinstance(files, str) and files:
+        call["glob"] = files
+    return [("Read", call)]
+
+
 def gate_calls(agent: str, tool: object, arguments: object, cwd: str) -> List[Call]:
     """The gate's calls for one tool call of `agent`: none when the gate does not judge that tool, `Unreadable` when
     it does but cannot read the arguments."""
     if not isinstance(tool, str):
         return []
-    judged = {"claude-code": ("Bash", "Write", "Edit", "Read"), "codex": ("Bash", "apply_patch"),
-              "opencode": ("bash", "write", "edit", "read", "apply_patch")}.get(agent, ())
+    judged = {"claude-code": ("Bash", "Write", "Edit", "Read", "Grep", "Glob"), "codex": ("Bash", "apply_patch"),
+              "opencode": ("bash", "write", "edit", "read", "apply_patch", "grep", "glob")}.get(agent, ())
     if tool not in judged:
         return []
     if not isinstance(arguments, Mapping):
         raise Unreadable(tool)
+    if tool in ("Grep", "Glob", "grep", "glob"):
+        return _search(tool, arguments, cwd)
     if agent == "claude-code":
         return [(tool, dict(arguments))]
     if tool in ("Bash", "bash"):

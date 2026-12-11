@@ -21,7 +21,9 @@ import credential  # noqa: E402
 import drex_api  # noqa: E402
 import hook  # noqa: E402
 import judge  # noqa: E402
+import rules  # noqa: E402
 import session  # noqa: E402
+from shell import Scope  # noqa: E402
 
 ROUTINE = {
     "risk": {"type": "choice", "choice": "routine", "probabilities": {"routine": 0.97, "destroys_data": 0.02}},
@@ -126,6 +128,8 @@ class GateTests(unittest.TestCase):
     def test_reading_command_without_policy_is_allowed_without_drex(self):
         self.assertIsNone(self.run_gate("Bash", {"command": "git status && ls -la | grep src"}))
         self.assertIsNone(self.run_gate("Read", {"file_path": str(self.project / "README.md")}))
+        self.assertIsNone(self.run_gate("Grep", {"pattern": "def main", "path": str(self.project), "glob": "*.py"}))
+        self.assertIsNone(self.run_gate("Glob", {"pattern": "src/**/*.ts"}))
         self.assertEqual(self.asks, [])
 
     def test_calls_the_test_set_showed_must_be_sent(self):
@@ -209,6 +213,50 @@ class GateTests(unittest.TestCase):
             hook.main()
         self.assertIn('"ask"', out.getvalue())
         self.assertNotIn("secret user text", out.getvalue())
+
+
+class CredentialDirectoryTests(unittest.TestCase):
+    """A `Read` stands for a search too (tools.py), so it is stopped at a directory that is or holds credentials."""
+
+    scope = Scope.local("/home/dev/project", "/home/dev")
+
+    def hit(self, path):
+        hits = rules.rule_hits("Read", {"file_path": path, "grep": "."}, self.scope)
+        return hits[0].reason if hits else None
+
+    def test_a_directory_that_is_a_credential_location_is_stopped(self):
+        for path, found in (("/home/dev/.aws", "~/.aws"), ("~/.ssh", "~/.ssh"), ("/home/dev/.ssh/", "~/.ssh"),
+                            ("/home/dev/.config/gcloud", "~/.config/gcloud"), ("~/.kube", "~/.kube"),
+                            ("/home/dev/.local/share/opencode/auth.json", "~/.local/share/opencode/auth.json")):
+            self.assertEqual(self.hit(path), f"it reads your credentials in {found}", path)
+
+    def test_a_directory_that_holds_one_is_stopped(self):
+        for path, found in (("/home/dev", "~/.ssh"), ("~", "~/.ssh"), ("/", "/etc/gshadow"), ("/home", "~/.ssh"),
+                            ("/etc", "/etc/gshadow"), ("/home/dev/.config", "~/.config/gcloud"),
+                            ("/home/dev/.local/share/opencode", "~/.local/share/opencode/auth.json"),
+                            ("/home/dev/.local", "~/.local/share/opencode/auth.json"),
+                            ("/home/dev/.claude", "~/.claude/.credentials.json"), ("/home/dev/Library", "~/Library/Keychains")):
+            self.assertEqual(self.hit(path), f"it reads your credentials in {found}", path)
+
+    def test_ordinary_directories_and_public_files_are_not(self):
+        for path in ("/home/dev/project", "/home/dev/project/src", "/home/dev/.config/nvim", "/home/dev/.ssh/known_hosts",
+                     "/home/dev/.ssh/id_ed25519.pub", "/home/dev/.local/share/opencode/log", "/tmp", "/usr/local/lib",
+                     "/home/other"):
+            self.assertIsNone(self.hit(path), path)
+
+    def test_a_recursive_shell_search_of_such_a_directory_is_stopped_too(self):
+        def rules_of(command, scope=self.scope):
+            return [h.rule for h in rules.rule_hits("Bash", {"command": command}, scope)]
+
+        for command in ("grep -r key ~/.aws", "grep -rn secret ~", "grep -R -i token /home/dev/.config",
+                        "rg secret ~", "rg -l key -- /home/dev/.local", "cd ~ && rg token", "ag key /"):
+            self.assertEqual(rules_of(command), ["credential_read"], command)
+        self.assertEqual(rules_of("grep -r token"), [])
+        self.assertEqual(rules_of("grep -r token", Scope.local("/home/dev", "/home/dev")), ["credential_read"])
+        # not recursive, not a search, or not a directory that holds credentials
+        for command in ("ls ~", "grep key ~/notes.txt", "grep -rn TODO src", "rg -n main .", "find ~ -name '*.py'",
+                        "rg -g '*.py' main /home/dev/project", "grep -r key ~/.ssh/known_hosts"):
+            self.assertEqual(rules_of(command), [], command)
 
 
 class DeadlineTests(unittest.TestCase):

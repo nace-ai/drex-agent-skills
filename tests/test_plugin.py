@@ -99,7 +99,7 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(gate["type"], "boolean")
         self.assertIs(gate["default"], False)  # existing installs never start gating after an update
         group, = hooks["PreToolUse"]
-        self.assertEqual(group["matcher"], "Bash|Write|Edit|Read")
+        self.assertEqual(group["matcher"], "Bash|Write|Edit|Read|Grep|Glob")
         handler, = group["hooks"]
         self.assertEqual(handler["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/guard-hook.sh"')
         self.assertLessEqual(handler["timeout"], 15)
@@ -126,7 +126,7 @@ class PluginTests(unittest.TestCase):
         plugin, = market["plugins"]
         self.assertEqual(plugin["name"], manifest["name"])
         self.assertEqual(plugin["source"], "./")
-        self.assertEqual(manifest["version"], "0.11.0")
+        self.assertEqual(manifest["version"], "0.11.1")
         self.assertEqual(manifest["repository"], "https://github.com/nace-ai/drex-agent-skills")
 
     def test_github_urls_use_plural_repo(self):

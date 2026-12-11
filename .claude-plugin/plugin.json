@@ -1,6 +1,6 @@
 {
   "name": "drex",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Integrate Drex with coding agents, with an install-time option to make Drex the default decision model.",
   "author": {
     "name": "Nace AI",
@@ -19,7 +19,7 @@
     "gate": {
       "type": "boolean",
       "title": "Drex command gate",
-      "description": "Check Bash, Write, Edit and Read calls before they run: fixed rules deny the clearly dangerous, and Drex asks you about risky calls you did not ask for and denies calls that break your GUARDRAILS.md. Needs DREX_API_KEY or /drex:guard-login. Sends the call, your messages and the scripts it runs to Drex.",
+      "description": "Check Bash, Write, Edit, Read, Grep and Glob calls before they run: fixed rules deny the clearly dangerous, and Drex asks you about risky calls you did not ask for and denies calls that break your GUARDRAILS.md. Needs DREX_API_KEY or /drex:guard-login. Sends the call, your messages and the scripts it runs to Drex.",
       "default": false
     },
     "done_gate": {

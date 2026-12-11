@@ -1,5 +1,5 @@
-"""The Drex command gate's Claude Code adapter: the PreToolUse hook for `Bash`, `Write`, `Edit` and `Read`. Python
-3.9+, standard library only. `scripts/guard-hook.sh` starts it only when the plugin's `gate` setting is on.
+"""The Drex command gate's Claude Code adapter: the PreToolUse hook for `Bash`, `Write`, `Edit`, `Read`,
+`Grep` and `Glob`. Python 3.9+, standard library only. `scripts/guard-hook.sh` starts it only when the plugin's `gate` setting is on.
 
 It turns Claude Code's hook input into one call to the gate's entry point (`check.py`, in this process) and its answer
 into Claude Code's hook output. Claude Code can ask the person, so an `ask` stays an `ask`: a permission prompt, which a

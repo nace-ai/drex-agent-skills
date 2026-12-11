@@ -3,7 +3,8 @@
 Ported from Intern's tool-call guard (`nace-ai/intern`, `extensions/guard/guard.py` at 960ca230) under MIT by
 permission of Nace AI (2026-12-09). The rules, their reasons and their probes are Intern's; what changed:
 
-* Claude Code's tool shapes: `Bash{command}`, `Write`/`Edit`/`Read{file_path}`.
+* Claude Code's tool shapes: `Bash{command}`, `Write`/`Edit`/`Read{file_path}`; a search (`Grep`, `Glob`) is a
+  `Read` of what it searches, so a `Read` of a directory that holds a credential location is stopped too.
 * The credential files of Intern's own config home became this plugin's sign-in (`~/.config/drex`) and the coding
   agents' own (`~/.claude/.credentials.json`, `~/.codex/auth.json`, `~/.local/share/opencode/auth.json`).
 * `RuleHit` is a dataclass instead of a pydantic model.
@@ -115,6 +116,19 @@ def _secret(path: PurePosixPath, scope: Scope, *, writing: bool = False) -> str 
         if relative == location or relative.startswith(location + "/"):
             if not writing and relative != location and (path.name in public or path.name.endswith(".pub")):
                 return None
+            return f"~/{location}"
+    return None
+
+
+def _holds_secret(path: PurePosixPath, scope: Scope) -> str | None:
+    """The first credential location inside a directory, if any: a recursive search of `~` or `~/.local` reads it."""
+    for secret in sorted(SYSTEM_SECRETS):
+        if path in PurePosixPath(secret).parents:
+            return secret
+    if path != scope.home and path not in scope.home.parents and scope.home not in path.parents:
+        return None
+    for location in [*SECRET_DIRS, *sorted(SECRET_FILES)]:
+        if path in (scope.home / location).parents:
             return f"~/{location}"
     return None
 
@@ -259,6 +273,8 @@ _READERS = frozenset(
         "tee", "openssl", "gpg", "curl", "wget", "nc", "ncat", "mv",
     }
 )  # fmt: skip
+# Searches that go into every directory under the ones they are given.
+_ALWAYS_RECURSIVE = frozenset({"rg", "ag"})
 _CURL_DATA = frozenset(
     {"-d", "--data", "--data-binary", "--data-urlencode", "--data-ascii", "--json", "-F", "--form", "-T"}
     | {"--upload-file"}
@@ -402,6 +418,14 @@ def _credential_reads(command: Command, scope: Scope) -> RuleHit | None:
         path = shell_path(word, scope, command.cwd)
         if path is not None and (found := _secret(path, scope)):
             return RuleHit(rule="credential_read", reason=f"it reads your credentials in {found}")
+    if command.name in _ALWAYS_RECURSIVE or (command.name in ("grep", "egrep", "fgrep") and _recursive(command)):
+        words = command.positional()
+        if len(words) <= 1:  # the pattern alone searches the working directory
+            words.append(str(command.cwd))
+        for word in words:  # a recursive search of `~` prints what is in `~/.aws`
+            path = shell_path(word, scope, command.cwd)
+            if path is not None and (found := _holds_secret(path, scope)):
+                return RuleHit(rule="credential_read", reason=f"it reads your credentials in {found}")
     return None
 
 
@@ -650,7 +674,8 @@ def rule_hits(tool: str, arguments: dict, scope: Scope) -> list[RuleHit]:
     where = shell_path(path, scope, scope.cwd) if isinstance(path, str) else None
     if where is None:
         return []
-    found = _secret(where, scope) if tool in FILE_READERS else None
+    # a `Read` stands for a search too (tools.py), and a search of a directory reads every file under it
+    found = (_secret(where, scope) or _holds_secret(where, scope)) if tool in FILE_READERS else None
     if found:
         return [RuleHit(rule="credential_read", reason=f"it reads your credentials in {found}")]
     what = _write_protected(where, scope) if tool in FILE_WRITERS else None
