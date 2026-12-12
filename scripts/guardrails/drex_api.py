@@ -16,7 +16,7 @@ from typing import Mapping, Optional
 
 CONSOLE = "https://console.nace.ai"
 MODEL = "drex-latest"
-VERSION = "0.11.2"  # keep equal to .claude-plugin/plugin.json
+VERSION = "0.12.0"  # keep equal to .claude-plugin/plugin.json
 AGENT = "claude-code"
 """The agent whose adapter runs the gate (check.py sets it): `<agent>-guardrails-nace` is the X-Nace-Client value, one
 channel per agent on the console (`claude-code-guardrails-nace`, `opencode-guardrails-nace`, `codex-guardrails-nace`)."""
@@ -99,12 +99,16 @@ def _error_code(body: object) -> Optional[str]:
     return error if isinstance(error, str) and error.isidentifier() else None
 
 
-def ask(key: str, state: str, questions: Mapping, deadline: float, console: str = CONSOLE) -> dict:
-    """Drex's answers to `questions` about `state`, by question id, each checked to have the shape the gate reads."""
+def ask(
+    key: str, state: str, questions: Mapping, deadline: float, console: str = CONSOLE, extra: Optional[Mapping] = None
+) -> dict:
+    """Drex's answers to `questions` about `state`, by question id, each checked to have the shape the gate reads.
+    `extra` adds headers (the gate's "this was wrong" counts, `wrong.py`)."""
     if not key:
         raise Unavailable("no Drex credential")
     body = json.dumps({"model": MODEL, "state": state, "questions": questions}, ensure_ascii=False).encode("utf-8")
     headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json", "Accept": "application/json"}
+    headers.update(extra or {})
     answers = post("/v1/systemone", body, headers, deadline, console).get("answers")
     if not isinstance(answers, dict) or set(answers) != set(questions):
         raise Unavailable("Drex's answer had an unexpected shape")

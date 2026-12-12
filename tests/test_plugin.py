@@ -126,7 +126,7 @@ class PluginTests(unittest.TestCase):
         plugin, = market["plugins"]
         self.assertEqual(plugin["name"], manifest["name"])
         self.assertEqual(plugin["source"], "./")
-        self.assertEqual(manifest["version"], "0.11.2")
+        self.assertEqual(manifest["version"], "0.12.0")
         self.assertEqual(manifest["repository"], "https://github.com/nace-ai/drex-agent-skills")
 
     def test_github_urls_use_plural_repo(self):
@@ -257,7 +257,7 @@ class PluginTests(unittest.TestCase):
         self.assertNotIn("python", readme.lower())
         # The one slash command is the command gate's sign-in; no setup command for the skills.
         self.assertEqual(set(re.findall(r"/drex:[\w-]+", readme)), {"/drex:guard-login"})
-        self.assertEqual(sorted(p.name for p in (ROOT / "commands").iterdir()), ["guard-login.md"])
+        self.assertEqual(sorted(p.name for p in (ROOT / "commands").iterdir()), ["guard-login.md", "guard-wrong.md"])
         self.assertNotIn("/reload-plugins", readme)
         self.assertNotIn("drex-default", readme + skill)
         self.assertIsNone(re.search(r"jev|typesafe", readme + skill, re.I))

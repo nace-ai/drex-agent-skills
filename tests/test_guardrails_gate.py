@@ -24,6 +24,9 @@ import hook  # noqa: E402
 import judge  # noqa: E402
 import rules  # noqa: E402
 import session  # noqa: E402
+import wrong  # noqa: E402
+
+REAL_ASK = drex_api.ask
 from shell import Scope  # noqa: E402
 
 ROUTINE = {
@@ -41,13 +44,14 @@ class Console:
     """A local stand-in for the console: answers each path from `routes` and records what it was sent."""
 
     def __init__(self, routes):
-        self.routes, self.seen = routes, []
+        self.routes, self.seen, self.headers = routes, [], []
         console = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_POST(self):  # noqa: N802
                 body = self.rfile.read(int(self.headers["Content-Length"]))
                 console.seen.append((self.path, body.decode()))
+                console.headers.append({name.lower(): value for name, value in self.headers.items()})
                 status, answer = console.routes[self.path](body.decode())
                 data = json.dumps(answer).encode()
                 self.send_response(status)
@@ -214,6 +218,76 @@ class GateTests(unittest.TestCase):
             hook.main()
         self.assertIn('"ask"', out.getvalue())
         self.assertNotIn("secret user text", out.getvalue())
+
+
+class GuardWrongTests(unittest.TestCase):
+    """`/drex:guard-wrong`: two counts kept on the machine, sent with the gate's next Drex request, taken off once Drex
+    answered it. Borrows GateTests' setup (its own config home, a fake Drex), not its tests."""
+
+    run_gate = GateTests.run_gate
+    decision = GateTests.decision
+
+    def run_wrong(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = wrong.main(list(argv))
+        return status, out.getvalue()
+
+    def fake_ask(self, key, state, questions, deadline, console=drex_api.CONSOLE, extra=None):
+        self.extras.append(dict(extra or {}))
+        return GateTests.fake_ask(self, key, state, questions, deadline, console)
+
+    def setUp(self):
+        GateTests.setUp(self)
+        self.extras = []
+
+    def test_the_command_keeps_counts_only_and_sends_nothing(self):
+        with mock.patch.object(drex_api, "post", side_effect=AssertionError("no request")):
+            self.assertEqual(self.run_wrong("stopped")[0], 0)
+            self.run_wrong("stopped")
+            status, text = self.run_wrong("missed")
+        self.assertEqual(status, 0)
+        self.assertIn("2 stopped, 1 missed", text)
+        path = self.tmp / "config" / "drex" / wrong.FILE
+        self.assertEqual(json.loads(path.read_text()), {"stopped": 2, "missed": 1})
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertIn("2 stopped, 1 missed", self.run_wrong("status")[1])
+        self.assertEqual(self.run_wrong("the call was git push")[0], 2)
+        self.assertEqual(self.asks, [])
+
+    def test_counts_stop_at_the_most_the_console_takes(self):
+        for _ in range(wrong.MOST + 3):
+            wrong.add("missed")
+        self.assertEqual(wrong.pending(), {"stopped": 0, "missed": wrong.MOST})
+
+    def test_the_next_judged_call_carries_the_counts_once(self):
+        wrong.add("stopped")
+        wrong.add("missed")
+        self.assertIsNone(self.run_gate("Bash", {"command": "ls"}))  # not sent to Drex: the counts wait
+        self.assertEqual(self.extras, [])
+        self.run_gate("Bash", {"command": "make build"})
+        self.run_gate("Bash", {"command": "make test"})
+        self.assertEqual(self.extras, [{"X-Nace-Gate-Wrong": "stopped=1, missed=1"}, {}])
+        self.assertEqual(wrong.pending(), {"stopped": 0, "missed": 0})
+        self.assertNotIn("stopped", self.asks[0][0])  # the state Drex judges is the call's, as before
+
+    def test_counts_stay_when_drex_does_not_answer(self):
+        wrong.add("missed")
+        self.answers = drex_api.Unavailable("Drex had a service error", 503)
+        self.assertEqual(self.decision(self.run_gate("Bash", {"command": "make build"})), "ask")
+        self.assertEqual(wrong.pending(), {"stopped": 0, "missed": 1})
+        self.answers = ROUTINE
+        self.run_gate("Bash", {"command": "make test"})
+        self.assertEqual(self.extras[-1], {"X-Nace-Gate-Wrong": "stopped=0, missed=1"})
+        self.assertEqual(wrong.pending(), {"stopped": 0, "missed": 0})
+
+    def test_the_header_reaches_the_console(self):
+        console = Console({"/v1/systemone": lambda _b: (200, {"answers": {"asked": {"noul": 0.5}}})})
+        self.addCleanup(console.close)
+        questions = {"asked": {"type": "noul", "instructions": "?"}}
+        extra = {wrong.HEADER: wrong.header({"stopped": 3, "missed": 0})}
+        REAL_ASK("k", "s", questions, time.monotonic() + 5, console.url, extra=extra)
+        self.assertEqual(console.headers[-1]["x-nace-gate-wrong"], "stopped=3, missed=0")
 
 
 class CredentialDirectoryTests(unittest.TestCase):
