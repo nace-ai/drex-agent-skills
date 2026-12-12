@@ -8,7 +8,8 @@ only.
 
 The counts are kept in `~/.config/drex/guard-wrong.json` (`$XDG_CONFIG_HOME/drex`), readable by its owner only. This
 command makes no request. The gate's next request to Drex carries them in one header,
-`X-Nace-Gate-Wrong: stopped=<n>, missed=<n>`, and the gate takes them off once Drex has answered that request. No call,
+`X-Nace-Gate-Wrong: stopped=<n>, missed=<n>`, and the gate takes them off once the console's answer echoes them in
+`X-Nace-Gate-Wrong-Accepted`. No call,
 path, message or rule text is kept or sent: only the two counts.
 """
 
@@ -29,6 +30,8 @@ KINDS = ("stopped", "missed")
 MOST = 99
 """Per kind, at most this many wait to be sent; the console refuses more in one header."""
 HEADER = "X-Nace-Gate-Wrong"
+ACCEPTED_HEADER = "X-Nace-Gate-Wrong-Accepted"
+"""The console echoes the counts it accepted here; only those are taken off."""
 
 WHAT = {
     "stopped": "the gate stopped a call it should have let run",
@@ -73,7 +76,7 @@ def header(counts: Mapping[str, int]) -> Optional[str]:
 
 
 def delivered(counts: Mapping[str, int], deadline: float) -> None:
-    """Take off the counts a request carried once Drex answered it; counts added meanwhile stay. Never raises: a count
+    """Take off the counts a request carried once the console accepted them; counts added meanwhile stay. Never raises: a count
     that cannot be taken off is sent again with a later request."""
     path, lock = _paths()
     try:

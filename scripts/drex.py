@@ -15,7 +15,7 @@ import urllib.request
 
 BASE_URL = "https://console.nace.ai"
 # Attribution sent on every request; keep the version equal to .claude-plugin/plugin.json.
-CLIENT_ID = "drex-agent-skills/0.12.0"
+CLIENT_ID = "drex-agent-skills/0.12.1"
 # Hosted limit on `state` and `questions` serialized together as compact JSON, in UTF-8 bytes.
 REQUEST_LIMIT = 4 * 1048576
 # Raw input may be indented or ASCII-escaped. The hosted limit is enforced on the compact encoding.
