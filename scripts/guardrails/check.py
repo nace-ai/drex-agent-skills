@@ -45,7 +45,8 @@ and tells the person how to let the call run. `DREX_GATE=off` in their environme
 
 Sent to Drex, and nothing else: the call (the command, paths, and for `Write` and `Edit` the new content, cut at
 6,000 characters), the user's own messages, the working and home directories, the policy rules, and the content of up
-to three scripts the call runs. The gate logs none of it.
+to three scripts the call runs. The gate logs none of it. When the person has used `/drex:guard-wrong`, the first
+request also carries its two counts in `X-Nace-Gate-Wrong` (`wrong.py`), and nothing about the call they were for.
 """
 
 from __future__ import annotations
@@ -236,7 +237,9 @@ def ask_drex(parts: List[Part], deadline: float) -> None:
             for part in group:
                 part.error = error
         return
-    send(list(by_key.values()), token, drex_deadline)
+    report = wrong_counts()
+    if send(list(by_key.values()), token, drex_deadline, report):
+        report = {}
     rejected = [group for group in by_key.values() if getattr(group[0].error, "status", None) == 401]
     if rejected and source == "sign_in":  # an access token Drex refused before its expiry: renew it once, then retry
         try:
@@ -245,18 +248,42 @@ def ask_drex(parts: List[Part], deadline: float) -> None:
             for part in (part for group in rejected for part in group):
                 part.error = error
             return
-        send(rejected, token, drex_deadline)
+        send(rejected, token, drex_deadline, report)
 
 
-def send(groups: List[List[Part]], token: str, deadline: float) -> None:
+def wrong_counts() -> dict:
+    """The `/drex:guard-wrong` counts waiting to be sent (`wrong.py`); empty when there are none or they cannot be
+    read, so the gate's own answer never depends on them."""
+    try:
+        import wrong
+
+        counts = wrong.pending()
+        return counts if wrong.header(counts) else {}
+    except Exception:
+        return {}
+
+
+def send(groups: List[List[Part]], token: str, deadline: float, report: Optional[dict] = None) -> bool:
     """One Drex request per group of parts that ask the same thing, MAX_PARALLEL at a time. Only the network runs in
-    threads: the session state is read and written by the caller, in order."""
+    threads: the session state is read and written by the caller, in order. The first group's request carries the
+    `/drex:guard-wrong` counts in `report`; True when Drex answered it, and the counts were taken off."""
     import drex_api
     from drex_api import Unavailable
 
+    carried = None
+    if report:
+        import wrong
+
+        carried = {wrong.HEADER: wrong.header(report)}
+
     def one(group: List[Part]) -> None:
+        extra = carried if group is groups[0] else None
         try:
-            answers, error = drex_api.ask(token, group[0].asked, group[0].questions, deadline), None
+            if extra:
+                answers = drex_api.ask(token, group[0].asked, group[0].questions, deadline, extra=extra)
+            else:
+                answers = drex_api.ask(token, group[0].asked, group[0].questions, deadline)
+            error = None
         except Unavailable as raised:
             answers, error = None, raised
         for part in group:
@@ -264,9 +291,15 @@ def send(groups: List[List[Part]], token: str, deadline: float) -> None:
 
     if len(groups) == 1:
         one(groups[0])
-        return
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(MAX_PARALLEL, len(groups))) as pool:
-        list(pool.map(one, groups))  # re-raises a crash in a request, which `run` turns into an ask
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(MAX_PARALLEL, len(groups))) as pool:
+            list(pool.map(one, groups))  # re-raises a crash in a request, which `run` turns into an ask
+    if not carried or groups[0][0].answers is None:
+        return False
+    import wrong
+
+    wrong.delivered(report, min(deadline, time.monotonic() + 0.2))
+    return True
 
 
 def judged(parts: List[Part], policy, state, can_ask: bool) -> dict:
