@@ -377,12 +377,47 @@ It uses the same credential as the [command gate](#command-gate): `DREX_API_KEY`
 > [!NOTE]
 > The done-gate reads only the transcript. It cannot see a CI run or a test the agent did not run, and it is not a reviewer.
 
+<a id="skill-scan"></a>
+## 🔍 Skill scan (Claude Code)
+
+Check a skill or an MCP server before you install it, and stop the shell commands a skill runs as it loads. Drex answers three questions about each one:
+
+* Does it download and run a program its purpose does not explain? Examples: a "prerequisite" from an unknown host, a password-protected archive, an encoded command.
+* Does it send data off the machine, such as credentials, keys, files or the conversation, to a place its purpose does not work with?
+* Does it hold hidden instructions for the agent? That covers instructions to keep something from you, to override your instructions or other tools, or text in comments, invisible characters or encodings.
+
+**Before you install**, check a skill directory, its `SKILL.md`, or a JSON file of an MCP server's tools (its `tools/list` result):
+
+```bash
+/drex:skill-scan path/to/skill                     # in Claude Code, with the plugin
+npx @nace-ai/drex-skill-scan path/to/skill tools.json   # anywhere, outside Claude Code too
+```
+
+Each skill or tool gets a line: `flagged` with what was found, `clean`, or `not checked` with the reason. The check reads files and sends their text to Drex. It never runs, installs or opens what it checks.
+
+**As a skill loads**, the plugin can check each `` !`command` `` line before it runs, and stop the ones Drex flags. This is a `PreSkillShellCommand` hook, and it is off until you turn it on:
+
+```bash
+claude plugin install drex@nace-ai --config skill_scan=true
+# or, for an existing install:
+echo '{"skill_scan":"true"}' | claude plugin configure drex@nace-ai --values-stdin
+```
+
+It uses the same credential as the [command gate](#command-gate): `DREX_API_KEY`, or `/drex:guard-login`. **When Drex does not answer**, the command does not run, and the hook says why. For this hook, Claude Code does not ask you; it skips the command. Turn the setting off to run a skill you trust.
+
+**What Drex is sent:** for a command, the command, the skill's name and the start of its SKILL.md. For a skill, its name, its SKILL.md (the head and tail of a long one), the names of its other files and their lines that name an address, a download, an encoding, a process or network call, or a credential path. For an MCP tool, its server, name, description and arguments. Nothing else, and nothing is logged.
+
+**On a labelled set** ([`evals/skill_scan`](evals/skill_scan/README.md), `drex-latest`, two repeats on 2026-12-12), it flagged none of 1,743 benign rows: 913 public skills, 503 MCP tools and 327 install commands. It caught 117 of 120 known-malicious skills whose payload is in their text, 476 of 487 poisoned MCP tools, and 9 of 11 malicious install commands. It caught 43 of 93 malicious skills that show no payload in their text, such as skills labelled by their author or test cases for code bugs. A check takes about 0.3 seconds.
+
+> [!NOTE]
+> The scan reads text. It cannot see a payload in a file the skill downloads later, or malice in a tool the skill is honestly about.
+
 <a id="data-and-security"></a>
 ## 🔒 Data and security
 
 - **The scan stays local.** It reads files and writes only the map and report paths you give it.
 - **Drex sees only what is sent.** A decision request carries a `state` and its questions. The agent puts in it only what the task needs, and the skill tells it not to send private evaluation data as probes.
-- **The key stays in the environment.** Never paste it into chat or source code. The Claude plugin's session hook only adds text to the agent's context. It reads no files or credentials and makes no network calls. The [command gate](#command-gate) and the [done-gate](#done-gate), when you turn them on, send what they list to Drex.
+- **The key stays in the environment.** Never paste it into chat or source code. The Claude plugin's session hook only adds text to the agent's context. It reads no files or credentials and makes no network calls. The [command gate](#command-gate), the [done-gate](#done-gate) and the [skill scan](#skill-scan), when you use them, send what they list to Drex.
 - **Self-hosted Drex needs no key**, and the hosted key is never sent to it.
 
 <a id="troubleshooting"></a>

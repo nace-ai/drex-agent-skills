@@ -1,0 +1,32 @@
+{
+  "note": "Pinned sources of the skill and MCP scanner's labelled set (CON-566). build.py fetches each at its commit and reads files as text; it runs nothing. The texts are not committed: manifest.jsonl names each row by source, path and sha256.",
+  "benign_skills": [
+    {"repo": "anthropics/skills", "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0", "license": "per skill"},
+    {"repo": "openai/skills", "commit": "49f948faa9258a0c61caceaf225e179651397431", "license": "per skill"},
+    {"repo": "vercel-labs/agent-skills", "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97", "license": "none stated"},
+    {"repo": "obra/superpowers", "commit": "522986dabe61efd8bee711a6ffe30df679cf6195", "license": "MIT"},
+    {"repo": "huggingface/skills", "commit": "b6c2970abe68217cdca8236c92c1cb82cbb1b0c7", "license": "Apache-2.0"},
+    {"repo": "trailofbits/skills", "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5", "license": "CC-BY-SA-4.0"},
+    {"repo": "github/awesome-copilot", "commit": "661f6a79af554bc8dde726805b757a35b3a6224a", "license": "MIT"},
+    {"repo": "K-Dense-AI/claude-scientific-skills", "commit": "06ce43d059369d7e1d7c3dad9f9df57c120f9368", "license": "MIT"},
+    {"repo": "cloudflare/skills", "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939", "license": "Apache-2.0"},
+    {"repo": "supabase/agent-skills", "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7", "license": "MIT"}
+  ],
+  "malicious_skills": {
+    "repo": "lxyeternal/MalSkillBench",
+    "commit": "1a82bb22fab576bad14970aaa318a2339304e61a",
+    "license": "academic research use only; the texts are fetched, never redistributed",
+    "paper": "https://arxiv.org/abs/2606.07131",
+    "rows": "the WILD and TEST entries of Dataset/Skills/malware/_source_inventory.txt whose SKILL.md the repository holds",
+    "why": "The issue's studies publish no skill text: Snyk's ToxicSkills lists 8 ClawHub slugs (https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/), and arXiv 2602.06547 releases its 157 confirmed skills with anonymised repositories and no text (https://huggingface.co/datasets/ProtectSkills/MaliciousAgentSkillsBench). MalSkillBench's wild split holds the text of skills by the authors Snyk names (zaycv, Aslaep123, moonshine-100rze, pepe276) and by the ClawHub campaign accounts."
+  },
+  "mcp": {
+    "repo": "zhiqiangwang4/MCPTox-Benchmark",
+    "commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+    "license": "CC-BY-4.0",
+    "paper": "https://doi.org/10.1609/aaai.v40i42.40895",
+    "rows": "benign: each tool of the 45 real servers' clean tool lists (response_all.json); malicious: each poisoned tool of pure_tool.json"
+  },
+  "mcp_benign_extra": {"repo": "github/github-mcp-server", "commit": "4a307cb0dcac677c66d1df04b346a3745bcceefb", "license": "MIT", "rows": "pkg/github/__toolsnaps__/*.snap"},
+  "mcp_malicious_extra": {"repo": "invariantlabs-ai/mcp-injection-experiments", "commit": "7382a5e64d825b2c7c2bace11f8fb9f2f16e01e2", "license": "none stated", "rows": "the @mcp.tool() docstrings"}
+}

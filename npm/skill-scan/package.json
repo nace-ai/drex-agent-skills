@@ -1,0 +1,28 @@
+{
+  "name": "@nace-ai/drex-skill-scan",
+  "version": "0.14.0",
+  "description": "Check an agent skill or an MCP server's tools with Drex before you install them: does it download and run a program, send data off the machine, or hold hidden instructions?",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nace-ai/drex-agent-skills.git",
+    "directory": "npm/skill-scan"
+  },
+  "homepage": "https://github.com/nace-ai/drex-agent-skills/tree/main/npm/skill-scan",
+  "keywords": ["agent-skills", "mcp", "security", "scanner", "claude-code", "drex", "nace"],
+  "bin": {
+    "drex-skill-scan": "bin/drex-skill-scan.js"
+  },
+  "files": [
+    "bin",
+    "python/*.py",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "prepack": "node scripts/vendor.mjs"
+  }
+}

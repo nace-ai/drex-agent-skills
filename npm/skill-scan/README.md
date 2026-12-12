@@ -1,0 +1,27 @@
+# @nace-ai/drex-skill-scan
+
+Check an agent skill or an MCP server's tools before you install them. Drex answers three questions about each one:
+
+* does it download and run a program from an unvetted source?
+* does it send data off the machine?
+* does it hold hidden instructions for the agent?
+
+```bash
+npx @nace-ai/drex-skill-scan path/to/skill            # a skill directory, or its SKILL.md
+npx @nace-ai/drex-skill-scan tools.json               # an MCP server's tools/list result
+npx @nace-ai/drex-skill-scan --json path/to/skill     # one JSON line per skill or tool
+```
+
+It prints `flagged`, `clean` or `not checked` for each, and exits 1 when something is flagged and 2 when a check
+could not be made. It reads files and sends their text to Drex. It never runs, installs or opens what it checks.
+
+It needs Python 3.9 or later and a Drex credential: `DREX_API_KEY`, or the sign-in of the
+[drex plugin](https://github.com/nace-ai/drex-agent-skills)'s `/drex:guard-login`. Sent to Drex: the skill's name,
+its SKILL.md (cut to its head and tail), the names of its other files and their lines that name an address, a
+download, an encoding, a process or network call, or a credential path; or each MCP tool's server, name,
+description and arguments.
+
+This is the plugin's scanner (`scripts/guardrails/skill_scan.py`), packaged. Inside Claude Code, the plugin also
+offers `/drex:skill-scan` and, with its `skill_scan` setting on, checks each shell command a skill runs as it loads.
+Its rates on a labelled set of public and known-malicious skills are in
+[`evals/skill_scan`](https://github.com/nace-ai/drex-agent-skills/tree/main/evals/skill_scan).
