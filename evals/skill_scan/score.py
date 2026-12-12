@@ -146,7 +146,7 @@ def report(answers: list, cuts: dict, meta: dict) -> None:
 
 
 def sweep(answers: list, meta: dict) -> None:
-    grid = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+    grid = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
     repeats = sorted({a["repeat"] for a in answers})
     results = []
     for cut in itertools.product(grid, repeat=len(QUESTIONS)):

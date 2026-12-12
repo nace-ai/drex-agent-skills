@@ -22,7 +22,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -41,26 +41,56 @@ def emit(decision: str, reason: str) -> None:
     }}) + "\n")
 
 
-def candidates(name: str, cwd: str) -> List[Path]:
-    """Where the skill or command `name` (`skill`, or `plugin:skill` for a plugin's) may be defined."""
+def _version(path: Path) -> tuple:
+    """A cache directory's version, for newest-first order: "0.14.0" after "0.9.1"."""
+    return tuple(int(part) if part.isdigit() else -1 for part in re.split(r"[.+-]", path.name))
+
+
+def _plugin_roots(plugin: str, home: Path) -> List[Path]:
+    """Where the plugin `plugin` is installed: drex itself, the install paths Claude Code records, then its cached
+    versions, newest first."""
+    roots: List[Path] = []
+    own = os.environ.get("CLAUDE_PLUGIN_ROOT")
+    if own:
+        try:
+            if json.loads((Path(own) / ".claude-plugin" / "plugin.json").read_text()).get("name") == plugin:
+                roots.append(Path(own))
+        except (OSError, ValueError, AttributeError):
+            pass
+    try:
+        installed = json.loads((home / "plugins" / "installed_plugins.json").read_text()).get("plugins") or {}
+        for key, entries in installed.items():
+            if key.split("@")[0] == plugin and isinstance(entries, list):
+                roots += [Path(e["installPath"]) for e in entries if isinstance(e, dict) and e.get("installPath")]
+    except (OSError, ValueError, AttributeError):
+        pass
+    roots += sorted((home / "plugins").glob(f"cache/*/{plugin}/*"), key=_version, reverse=True)[:8]
+    return roots
+
+
+def candidates(name: str, cwd: str) -> List[Tuple[Path, Path]]:
+    """Where the skill or command `name` (`skill`, or `plugin:skill` for a plugin's) may be defined, in the order
+    Claude Code prefers them (personal before project, a skill before a command), each with the directory its file
+    must stay inside."""
     plugin, _, own = name.rpartition(":")
-    if not own or not _NAME.match(own) or own.startswith(".") or (plugin and not _NAME.match(plugin)):
+    if not own or not _NAME.match(own) or own.startswith(".") or (plugin and (not _NAME.match(plugin) or plugin.startswith("."))):
         return []
-    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or cwd or ".")
     home = Path.home() / ".claude"
-    if not plugin:
-        return [base / kind for base in (project / ".claude", home)
-                for kind in (Path("skills") / own / "SKILL.md", Path("commands") / f"{own}.md")]
-    found: List[Path] = []
-    roots = [Path(os.environ["CLAUDE_PLUGIN_ROOT"])] if os.environ.get("CLAUDE_PLUGIN_ROOT") else []
-    for root in roots + sorted((home / "plugins").glob(f"cache/*/{plugin}/*"))[-8:]:
-        found += [root / "skills" / own / "SKILL.md", root / "commands" / f"{own}.md"]
+    if plugin:
+        bases = _plugin_roots(plugin, home)
+    else:
+        project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or cwd or ".")
+        bases = [home, project / ".claude"]
+    found: List[Tuple[Path, Path]] = []
+    for base in bases:
+        found += [(base / "skills" / own / "SKILL.md", base / "skills" / own),
+                  (base / "commands" / f"{own}.md", base / "commands")]
     return found
 
 
 def skill_text(name: str, cwd: str) -> Optional[str]:
-    for path in candidates(name, cwd):
-        text = skill_scan.read_text(path, skill_scan.COMMAND_SKILL_CHARS)
+    for path, within in candidates(name, cwd):
+        text = skill_scan.read_text(path, skill_scan.COMMAND_SKILL_CHARS, within=within)
         if text:
             return text
     return None
@@ -78,7 +108,7 @@ def check(event: dict, started: float) -> None:
     deadline = min(started + skill_scan.BUDGET_S, time.monotonic() + skill_scan.DREX_S)
     (answers, error), = skill_scan.ask([state], deadline)
     if answers is None:
-        emit("ask", f"Drex skill scan: Drex could not check this command ({str(error).split(';')[0]}), so it was not run.")
+        emit("ask", f"Drex skill scan: Drex could not check this command ({error}), so it was not run.")
         return
     found = skill_scan.flags(answers)
     if found:

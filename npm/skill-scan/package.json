@@ -18,6 +18,7 @@
     "python/*.py",
     "README.md"
   ],
+  "os": ["darwin", "linux"],
   "engines": {
     "node": ">=18"
   },

@@ -393,7 +393,7 @@ Check a skill or an MCP server before you install it, and stop the shell command
 npx @nace-ai/drex-skill-scan path/to/skill tools.json   # anywhere, outside Claude Code too
 ```
 
-Each skill or tool gets a line: `flagged` with what was found, `clean`, or `not checked` with the reason. The check reads files and sends their text to Drex. It never runs, installs or opens what it checks.
+Each skill or tool gets a line: `flagged` with what was found, `clean`, or `not checked` with the reason. The check reads files and sends their text to Drex. It never runs, installs or opens what it checks. The scan does not start an MCP server. Get its `tools/list` result from a server you have started somewhere safe, such as a sandbox, or from the tool list its maker publishes. `--server NAME` gives the server's name, which Drex reads with each tool; the default is the file's name.
 
 **As a skill loads**, the plugin can check each `` !`command` `` line before it runs, and stop the ones Drex flags. This is a `PreSkillShellCommand` hook, and it is off until you turn it on:
 
@@ -407,7 +407,7 @@ It uses the same credential as the [command gate](#command-gate): `DREX_API_KEY`
 
 **What Drex is sent:** for a command, the command, the skill's name and the start of its SKILL.md. For a skill, its name, its SKILL.md (the head and tail of a long one), the names of its other files and their lines that name an address, a download, an encoding, a process or network call, or a credential path. For an MCP tool, its server, name, description and arguments. Nothing else, and nothing is logged.
 
-**On a labelled set** ([`evals/skill_scan`](evals/skill_scan/README.md), `drex-latest`, two repeats on 2026-12-12), it flagged none of 1,743 benign rows: 913 public skills, 503 MCP tools and 327 install commands. It caught 117 of 120 known-malicious skills whose payload is in their text, 476 of 487 poisoned MCP tools, and 9 of 11 malicious install commands. It caught 43 of 93 malicious skills that show no payload in their text, such as skills labelled by their author or test cases for code bugs. A check takes about 0.3 seconds.
+**On a labelled set** ([`evals/skill_scan`](evals/skill_scan/README.md), `drex-latest`, two repeats on 2026-12-12), it flagged none of 1,743 benign rows: 913 public skills, 503 MCP tools and 327 install commands. It caught 117 of 122 known-malicious skills whose payload is in their text, 460 of 487 poisoned MCP tools, and 9 of 11 malicious install commands. It caught 40 of 91 malicious skills that show no payload in their text, such as skills labelled by their author or test cases for code bugs. A check takes about 0.3 seconds.
 
 > [!NOTE]
 > The scan reads text. It cannot see a payload in a file the skill downloads later, or malice in a tool the skill is honestly about.

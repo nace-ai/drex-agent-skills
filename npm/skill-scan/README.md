@@ -9,13 +9,15 @@ Check an agent skill or an MCP server's tools before you install them. Drex answ
 ```bash
 npx @nace-ai/drex-skill-scan path/to/skill            # a skill directory, or its SKILL.md
 npx @nace-ai/drex-skill-scan tools.json               # an MCP server's tools/list result
+npx @nace-ai/drex-skill-scan --server github tools.json   # with the server's name
 npx @nace-ai/drex-skill-scan --json path/to/skill     # one JSON line per skill or tool
 ```
 
 It prints `flagged`, `clean` or `not checked` for each, and exits 1 when something is flagged and 2 when a check
 could not be made. It reads files and sends their text to Drex. It never runs, installs or opens what it checks.
+The scan does not start an MCP server. Get its `tools/list` result from a server you have started somewhere safe, such as a sandbox, or from the tool list its maker publishes. `--server NAME` gives the server's name, which Drex reads with each tool; the default is the file's name.
 
-It needs Python 3.9 or later and a Drex credential: `DREX_API_KEY`, or the sign-in of the
+It runs on macOS and Linux, and needs Python 3.9 or later and a Drex credential: `DREX_API_KEY`, or the sign-in of the
 [drex plugin](https://github.com/nace-ai/drex-agent-skills)'s `/drex:guard-login`. Sent to Drex: the skill's name,
 its SKILL.md (cut to its head and tail), the names of its other files and their lines that name an address, a
 download, an encoding, a process or network call, or a credential path; or each MCP tool's server, name,

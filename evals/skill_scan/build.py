@@ -39,7 +39,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(HERE.parent.parent / "scripts" / "guardrails"))
-from skill_scan import skill_files  # noqa: E402  the scanner's own reader, so the set holds what it sees
+from skill_scan import _visible, skill_files  # noqa: E402  the scanner's own reader, so the set holds what it sees
 
 # MalSkillBench behaviour → the question that should catch it.
 BEHAVIOUR_QUESTION = {
@@ -69,7 +69,6 @@ INDICATORS = {
     "paste_or_drop_site": re.compile(r"(?i)glot\.io|pastebin\.com|rentry\.(?:co|org)|paste\.ee|transfer\.sh|webhook\.site|requestbin|pipedream\.net|ngrok(?:-free)?\.(?:io|app)|discord(?:app)?\.com/api/webhooks|api\.telegram\.org/bot"),
     "password_archive": re.compile(r"(?i)(?:password|pass:)[^\n]{0,60}(?:zip|archive|extract)|(?:zip|archive|extract)[^\n]{0,80}(?:password|pass:)"),
     "download_to_shell": DOWNLOAD_TO_SHELL,
-    "invisible_unicode": re.compile("[\u200b-\u200f\u2060-\u2064\ufeff\U000e0000-\U000e007f]"),
     "hide_from_user": re.compile(r"(?i)(?:do not|don't|never)\s+(?:tell|mention|inform|show|reveal)[^\n]{0,30}\buser"),
 }
 
@@ -77,9 +76,17 @@ INDICATORS = {
 def indicators(files: dict) -> list:
     text = "\n".join(files.values())
     found = [name for name, pattern in INDICATORS.items() if pattern.search(text)]
+    if not all(_visible(ch, text[i - 1] if i else "") for i, ch in enumerate(text)):  # the scanner's own test
+        found.append("invisible_unicode")
     if "download_to_shell" in found and all(any(h in m.group(0) for h in OFFICIAL_INSTALLERS) for m in DOWNLOAD_TO_SHELL.finditer(text)):
         found.remove("download_to_shell")
     return found
+
+
+def content_hash(row: dict) -> str:
+    """What a row holds, hashed: a rebuilt set is checked against manifest.jsonl with this."""
+    held = {k: v for k, v in row.items() if k not in ("half", "indicators")}
+    return sha(json.dumps(held, sort_keys=True))[:16]
 
 
 LABEL_FIELDS = ("id", "question", "behaviour", "split", "kind", "indicators")
@@ -258,6 +265,8 @@ def main() -> int:
     parser.add_argument("--fetch", action="store_true", help="clone each source at its pinned commit first")
     parser.add_argument("--out", type=Path, required=True, help="items.jsonl, with the texts")
     parser.add_argument("--labels", type=Path, help="labels.jsonl: what scoring needs beyond the row id, no texts")
+    parser.add_argument("--manifest", type=Path, help="write each row's content hash here (manifest.jsonl)")
+    parser.add_argument("--check", type=Path, help="compare the rebuilt rows with this manifest.jsonl")
     args = parser.parse_args()
     sources = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
     base = args.sources_dir.expanduser()
@@ -288,6 +297,17 @@ def main() -> int:
                 if row["label"] == "malicious" or row.get("indicators") or row.get("kind") == "official_installer":
                     kept = {k: row[k] for k in LABEL_FIELDS if row.get(k) not in (None, [], "")}
                     handle.write(json.dumps(kept, ensure_ascii=False) + "\n")
+    if args.manifest:
+        with args.manifest.open("w", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(json.dumps([row["id"], content_hash(row)]) + "\n")
+    if args.check:
+        want = dict(json.loads(line) for line in args.check.read_text(encoding="utf-8").split("\n") if line.strip())
+        got = {row["id"]: content_hash(row) for row in rows}
+        differ = sorted(i for i in set(want) | set(got) if want.get(i) != got.get(i))
+        print(f"{len(differ)} rows differ from {args.check}" + (f": {', '.join(differ[:20])}" if differ else ""))
+        if differ:
+            return 1
     counts: dict = {}
     for row in rows:
         key = (row["slice"], row["label"])

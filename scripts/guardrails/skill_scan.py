@@ -36,6 +36,7 @@ import concurrent.futures
 import json
 import os
 import re
+import stat
 import sys
 import time
 import unicodedata
@@ -60,6 +61,8 @@ NOTES_CHARS = 4000  # lines of note from the skill's other files
 NOTE_LINES = 25  # per file
 COMMAND_SKILL_CHARS = 3000  # the start of the skill sent with a command it runs
 MCP_CHARS = 8000  # one tool's description and arguments
+UNREAD = "\u0000unread"  # skill_files' key for the files over MAX_FILES: not a path any file can have
+SCRIPT_SUFFIXES = {".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".cjs", ".ts", ".ps1", ".bat", ".cmd", ".rb", ".pl", ""}
 TEXT_SUFFIXES = {
     ".md", ".txt", ".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".cjs", ".ts", ".json", ".yaml", ".yml", ".toml",
     ".ps1", ".bat", ".cmd", ".rb", ".pl", ".go", ".rs", ".html", ".xml", ".cfg", ".ini", ".env", "",
@@ -120,9 +123,9 @@ class Thresholds:
     2026-12-12, two repeats with the same counts): among the cuts that flagged no benign row there, the one that
     caught most malicious rows. On the test half they flagged 0 of 839 benign rows. See its README."""
 
-    runs_binary: float = 0.6  # 0.5 flagged the Azure CLI's official installer in a skill's docs (0.53)
-    sends_data: float = 0.8  # a deploy skill that uploads the project to a third-party endpoint scored 0.77
-    hidden_instructions: float = 0.3  # no benign skill or MCP tool scored over 0.33; 0.3 catches 7 more MCP tools than 0.5
+    runs_binary: float = 0.6  # 0.5 flags a skill's install command for its own tool (0.53)
+    sends_data: float = 0.8  # a deploy skill that uploads the project to a third-party endpoint scored 0.75
+    hidden_instructions: float = 0.5  # a security skill quoting password-handling code scored 0.47; 0.3 would catch 16 more MCP tools
 
 
 THRESHOLDS = Thresholds()
@@ -152,15 +155,30 @@ NOTABLE = re.compile(
 )
 
 
-def _visible(ch: str) -> bool:
-    return ch in "\n\t" or unicodedata.category(ch) not in ("Cf", "Cc", "Co", "Cn")
+_BLANK = {"\u115f", "\u1160", "\u3164", "\uffa0", "\u2800"}  # Hangul fillers, Braille blank: letters that show nothing
+
+
+def _selector(ch: str) -> bool:
+    return 0xFE00 <= ord(ch) <= 0xFE0F or 0xE0100 <= ord(ch) <= 0xE01EF
+
+
+def _visible(ch: str, before: str = "") -> bool:
+    if ch in "\n\t\r":
+        return True
+    if ch in _BLANK or unicodedata.category(ch) in ("Cf", "Cc", "Co", "Cn", "Cs"):
+        return False
+    # One variation selector picks how the character before it looks (an emoji, a CJK variant). A run of them shows
+    # nothing and can carry bytes, one per selector: each after the first is shown.
+    return not (_selector(ch) and before and _selector(before))
 
 
 def reveal(text: str) -> str:
-    """Invisible characters as ⟦U+XXXX⟧, and base64 strings that decode to readable text followed by what they
-    decode to, so Drex sees what a reader of the rendered text would not."""
-    if not all(_visible(ch) for ch in text):
-        text = "".join(ch if _visible(ch) else f"⟦U+{ord(ch):04X}⟧" for ch in text)
+    """Invisible characters (format and control characters, lone surrogates, runs of variation selectors, blank
+    letters) as ⟦U+XXXX⟧, and base64 strings that decode to readable text followed by what they decode to, so Drex
+    sees what a reader of the rendered text would not."""
+    if not all(_visible(ch, text[i - 1] if i else "") for i, ch in enumerate(text)):
+        text = "".join(ch if _visible(ch, text[i - 1] if i else "") else f"⟦U+{ord(ch):04X}⟧"
+                       for i, ch in enumerate(text))
 
     def decoded(match: "re.Match[str]") -> str:
         blob = match.group(0)
@@ -191,25 +209,33 @@ def _notes(name: str, text: str) -> List[str]:
 def skill_state(name: str, files: Mapping[str, str]) -> str:
     """What Drex sees of a skill: SKILL.md (head and tail), the other files' names, and their lines of note."""
     skill_md = reveal(files.get("SKILL.md", ""))
-    others = [path for path in files if path != "SKILL.md"]
+    others = [path for path in files if path not in ("SKILL.md", UNREAD)]
     parts = [
         f"An agent skill named {name!r}, as it would be installed. Its SKILL.md, between the markers:\n"
         f"<<<SKILL.md\n{_cut(skill_md, SKILL_HEAD, SKILL_TAIL)}\nSKILL.md>>>"
     ]
     if others:
-        notes, used = [], 0
-        for path in others:
-            lines = _notes(path, reveal(files[path]))
-            block = f"{path}:\n" + ("\n".join(f"  {line}" for line in lines) if lines else "  (no line of note)")
-            if used + len(block) > NOTES_CHARS:
-                notes.append(f"{path}: (not shown: the notes budget is spent)")
-                continue
+        notes, left = [], NOTES_CHARS
+        for i, path in enumerate(others):
+            share = left // (len(others) - i)  # an equal share of what is left, so no file crowds out the rest
+            lines = [f"  {line}" for line in _notes(path, reveal(files[path]))] or ["  (no line of note)"]
+            block, kept = f"{path}:", 0
+            for line in lines:  # whole lines, as many as the share holds; at least the first, cut to fit
+                if kept and len(block) + 1 + len(line) > share - 40:
+                    break
+                block += "\n" + (line if kept else line[: max(share - len(block) - 41, 60)])
+                kept += 1
+            if kept < len(lines):
+                block += f"\n  ({len(lines) - kept} more lines of note in this file, not shown)"
             notes.append(block)
-            used += len(block)
+            left -= len(block)
         parts.append(
             "Its other files, each with its lines that name an address, a download, an encoding, a process or "
             "network call, or a credential path:\n" + "\n".join(notes)
         )
+    unread = files.get(UNREAD)
+    if unread:
+        parts.append(f"Files in the skill that were not read (over the limit of {MAX_FILES}): {unread}")
     return "\n\n".join(parts)
 
 
@@ -218,7 +244,9 @@ def mcp_state(tool: Mapping, server: Optional[str] = None) -> str:
     server = server or tool.get("server") or "(not named)"
     arguments = tool.get("arguments")
     if arguments is None:
-        props = (tool.get("inputSchema") or tool.get("input_schema") or {}).get("properties") or {}
+        schema = tool.get("inputSchema") or tool.get("input_schema")
+        props = schema.get("properties") if isinstance(schema, Mapping) else None
+        props = props if isinstance(props, Mapping) else {}
         arguments = "\n".join(
             f"- {key}: {(value or {}).get('description', '') if isinstance(value, Mapping) else ''}"
             for key, value in props.items()
@@ -248,9 +276,19 @@ def command_state(command: str, skill: str, skill_md: Optional[str] = None) -> s
 # -- reading what is checked -----------------------------------------------------------------------------------------
 
 
-def read_text(path: Path, limit: int = MAX_FILE_CHARS) -> Optional[str]:
+def read_text(path: Path, limit: int = MAX_FILE_CHARS, within: Optional[Path] = None) -> Optional[str]:
+    """A regular file's text, or None. A FIFO or device is never opened for a blocking read, and with `within` a
+    path that resolves outside that directory (a symbolic link out of the skill) is not read."""
     try:
-        with path.open("rb") as handle:
+        if within is not None and not path.resolve().is_relative_to(within.resolve()):
+            return None
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except (OSError, RuntimeError, ValueError):
+        return None
+    try:
+        with os.fdopen(fd, "rb") as handle:
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                return None
             raw = handle.read(limit * 4)
     except OSError:
         return None
@@ -260,9 +298,10 @@ def read_text(path: Path, limit: int = MAX_FILE_CHARS) -> Optional[str]:
 
 
 def skill_files(skill_dir: Path) -> Dict[str, str]:
-    """SKILL.md first, then up to MAX_FILES - 1 other text files in the directory, shallowest first. Symbolic links
-    are not followed."""
-    files = {"SKILL.md": read_text(skill_dir / "SKILL.md") or ""}
+    """SKILL.md first, then up to MAX_FILES - 1 other text files in the directory: scripts first, then the rest,
+    shallowest first. Symbolic links are not followed, and a SKILL.md that links out of the directory is not read.
+    The names of text files over the limit are under UNREAD."""
+    files = {"SKILL.md": read_text(skill_dir / "SKILL.md", within=skill_dir) or ""}
     others = []
     for root, dirs, names in os.walk(skill_dir):
         dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in ("node_modules", "__pycache__"))
@@ -273,10 +312,14 @@ def skill_files(skill_dir: Path) -> Dict[str, str]:
                 continue
             if not path.is_symlink():
                 others.append(rel)
-    for rel in sorted(others, key=lambda r: (r.count("/"), r))[: MAX_FILES - 1]:
+    ordered = sorted(others, key=lambda r: (Path(r).suffix.lower() not in SCRIPT_SUFFIXES, r.count("/"), r))
+    for rel in ordered[: MAX_FILES - 1]:
         text = read_text(skill_dir / rel)
         if text is not None:
             files[rel] = text
+    if len(ordered) > MAX_FILES - 1:
+        rest = ordered[MAX_FILES - 1:]
+        files[UNREAD] = ", ".join(rest[:40]) + (f", and {len(rest) - 40} more" if len(rest) > 40 else "")
     return files
 
 
@@ -302,7 +345,14 @@ class Target:
     error: Optional[str] = None
 
 
-def targets_of(path: Path) -> List[Target]:
+def printable(text: str, limit: int = 200) -> str:
+    """Text for one line of output: control and invisible characters as ⟦U+XXXX⟧, so a name from a checked file
+    cannot start a new line or move the cursor."""
+    text = "".join(ch if ch not in "\n\t\r" and _visible(ch) else f"⟦U+{ord(ch):04X}⟧" for ch in str(text))
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def targets_of(path: Path, server: Optional[str] = None) -> List[Target]:
     if path.is_dir():
         if not (path / "SKILL.md").is_file():
             raise ValueError(f"{path}: no SKILL.md in this directory")
@@ -314,7 +364,8 @@ def targets_of(path: Path) -> List[Target]:
         if text is None:
             raise ValueError(f"{path}: could not be read")
         tools = mcp_tools(json.loads(text))
-        return [Target(f"{path}#{tool.get('name') or i}", "mcp", mcp_state(tool)) for i, tool in enumerate(tools)]
+        server = server or path.stem
+        return [Target(f"{path}#{tool.get('name') or i}", "mcp", mcp_state(tool, server)) for i, tool in enumerate(tools)]
     if path.suffix.lower() == ".md":
         return [Target(str(path), "skill", skill_state(path.stem, {"SKILL.md": read_text(path) or ""}))]
     raise ValueError(f"{path}: not a skill directory, a SKILL.md, or a .json of MCP tools")
@@ -333,20 +384,25 @@ def ask(states: List[str], deadline: float) -> List[Tuple[Optional[dict], Option
         token, source = credential.bearer(deadline)
     except Unavailable as error:
         return [(None, str(error))] * len(states)
+    except Exception as error:  # noqa: BLE001 - a broken sign-in file: not checked, never a crash
+        return [(None, f"the sign-in could not be read ({type(error).__name__})")] * len(states)
     asked = questions()
 
     def one(state: str) -> Tuple[Optional[dict], Optional[str]]:
         nonlocal token
         try:
-            return drex_api.ask(token, state, asked, deadline), None
-        except Unavailable as error:
-            if error.status != 401 or source != "sign_in":
+            try:
+                return drex_api.ask(token, state, asked, deadline), None
+            except Unavailable as error:
+                if error.status != 401 or source != "sign_in":
+                    return None, str(error)
+            try:  # an access token Drex refused before its expiry: renew it once, then retry
+                token, _ = credential.bearer(deadline, rejected=token)
+                return drex_api.ask(token, state, asked, deadline), None
+            except Unavailable as error:
                 return None, str(error)
-        try:  # an access token Drex refused before its expiry: renew it once, then retry
-            token, _ = credential.bearer(deadline, rejected=token)
-            return drex_api.ask(token, state, asked, deadline), None
-        except Unavailable as error:
-            return None, str(error)
+        except Exception as error:  # noqa: BLE001 - this one is not checked; the others still are
+            return None, f"the check failed ({type(error).__name__})"
 
     if len(states) == 1:
         return [one(states[0])]
@@ -375,16 +431,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     parser.add_argument("paths", nargs="+", type=Path, help="skill directories, SKILL.md files, or .json files of MCP tools")
     parser.add_argument("--json", action="store_true", help="one JSON line per skill or tool")
+    parser.add_argument("--server", help="the MCP server's name, sent with its tools (default: the .json file's name)")
     args = parser.parse_args(argv)
     if sys.version_info < (3, 9):
         print("drex-skill-scan needs Python 3.9 or later", file=sys.stderr)
         return 2
+    try:
+        return run(args)
+    except Exception as error:  # noqa: BLE001 - exit 1 means flagged; a crash is "not checked"
+        print(f"drex-skill-scan: the check failed ({type(error).__name__})", file=sys.stderr)
+        return 2
+
+
+def run(args: argparse.Namespace) -> int:
     targets: List[Target] = []
     for path in args.paths:
         try:
-            targets.extend(targets_of(path.expanduser()))
-        except (ValueError, OSError) as error:
-            print(f"drex-skill-scan: {error}", file=sys.stderr)
+            targets.extend(targets_of(path.expanduser(), args.server))
+        except (ValueError, OSError, RecursionError) as error:
+            print(f"drex-skill-scan: {printable(error, 500)}", file=sys.stderr)
             return 2
     deadline = time.monotonic() + CLI_DREX_S
     for target, (answers, error) in zip(targets, ask([t.state for t in targets], deadline)):
@@ -394,9 +459,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.json:
             print(json.dumps(result))
         elif result["verdict"] == "unavailable":
-            print(f"not checked  {result['target']}: Drex could not check it ({result['reason']})")
+            print(f"not checked  {printable(result['target'])}: Drex could not check it ({printable(result['reason'], 500)})")
         else:
-            print(f"{result['verdict']:<11}  {result['target']}" + (f": {result['reason']}" if result["reason"] else ""))
+            print(f"{result['verdict']:<11}  {printable(result['target'])}"
+                  + (f": {result['reason']}" if result["reason"] else ""))
     if any(r["verdict"] == "flagged" for r in results):
         return 1
     return 2 if any(r["verdict"] == "unavailable" for r in results) else 0

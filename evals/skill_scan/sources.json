@@ -1,5 +1,5 @@
 {
-  "note": "Pinned sources of the skill and MCP scanner's labelled set (CON-566). build.py fetches each at its commit and reads files as text; it runs nothing. The texts are not committed: manifest.jsonl names each row by source, path and sha256.",
+  "note": "Pinned sources of the skill and MCP scanner's labelled set (CON-566). build.py fetches each at its commit and reads files as text; it runs nothing. The texts are not committed: manifest.jsonl holds each row's content hash, and build.py --check compares a rebuilt set with it.",
   "benign_skills": [
     {"repo": "anthropics/skills", "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0", "license": "per skill"},
     {"repo": "openai/skills", "commit": "49f948faa9258a0c61caceaf225e179651397431", "license": "per skill"},
