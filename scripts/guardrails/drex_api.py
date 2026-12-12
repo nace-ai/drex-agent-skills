@@ -16,7 +16,7 @@ from typing import Mapping, Optional
 
 CONSOLE = "https://console.nace.ai"
 MODEL = "drex-latest"
-VERSION = "0.12.0"  # keep equal to .claude-plugin/plugin.json
+VERSION = "0.12.1"  # keep equal to .claude-plugin/plugin.json
 AGENT = "claude-code"
 """The agent whose adapter runs the gate (check.py sets it): `<agent>-guardrails-nace` is the X-Nace-Client value, one
 channel per agent on the console (`claude-code-guardrails-nace`, `opencode-guardrails-nace`, `codex-guardrails-nace`)."""
@@ -55,8 +55,16 @@ REASONS = {
 }
 
 
-def post(path: str, data: bytes, headers: Mapping[str, str], deadline: float, console: str = CONSOLE) -> dict:
-    """POST to the console and return its JSON; `Unavailable` on any failure or once `deadline` (monotonic) passes."""
+def post(
+    path: str,
+    data: bytes,
+    headers: Mapping[str, str],
+    deadline: float,
+    console: str = CONSOLE,
+    received: Optional[dict] = None,
+) -> dict:
+    """POST to the console and return its JSON; `Unavailable` on any failure or once `deadline` (monotonic) passes.
+    `received`, when given, gets the answer's headers, by lowercase name."""
     remaining = deadline - time.monotonic()
     if remaining <= 0.05:
         raise Unavailable("the gate ran out of time before asking Drex")
@@ -66,6 +74,8 @@ def post(path: str, data: bytes, headers: Mapping[str, str], deadline: float, co
     try:
         with opener.open(request, timeout=remaining) as response:
             raw = response.read(RESPONSE_LIMIT + 1)
+            if received is not None:
+                received.update((name.lower(), value) for name, value in response.headers.items())
     except urllib.error.HTTPError as error:
         status = error.code
         try:
@@ -100,16 +110,22 @@ def _error_code(body: object) -> Optional[str]:
 
 
 def ask(
-    key: str, state: str, questions: Mapping, deadline: float, console: str = CONSOLE, extra: Optional[Mapping] = None
+    key: str,
+    state: str,
+    questions: Mapping,
+    deadline: float,
+    console: str = CONSOLE,
+    extra: Optional[Mapping] = None,
+    received: Optional[dict] = None,
 ) -> dict:
     """Drex's answers to `questions` about `state`, by question id, each checked to have the shape the gate reads.
-    `extra` adds headers (the gate's "this was wrong" counts, `wrong.py`)."""
+    `extra` adds headers (the gate's "this was wrong" counts, `wrong.py`); `received` gets the answer's headers."""
     if not key:
         raise Unavailable("no Drex credential")
     body = json.dumps({"model": MODEL, "state": state, "questions": questions}, ensure_ascii=False).encode("utf-8")
     headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json", "Accept": "application/json"}
     headers.update(extra or {})
-    answers = post("/v1/systemone", body, headers, deadline, console).get("answers")
+    answers = post("/v1/systemone", body, headers, deadline, console, received).get("answers")
     if not isinstance(answers, dict) or set(answers) != set(questions):
         raise Unavailable("Drex's answer had an unexpected shape")
     for name, question in questions.items():

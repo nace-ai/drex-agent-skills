@@ -44,7 +44,7 @@ class Console:
     """A local stand-in for the console: answers each path from `routes` and records what it was sent."""
 
     def __init__(self, routes):
-        self.routes, self.seen, self.headers = routes, [], []
+        self.routes, self.seen, self.headers, self.answer_headers = routes, [], [], {}
         console = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -57,6 +57,8 @@ class Console:
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(data)))
+                for name, value in console.answer_headers.items():
+                    self.send_header(name, value)
                 self.end_headers()
                 self.wfile.write(data)
 
@@ -233,13 +235,17 @@ class GuardWrongTests(unittest.TestCase):
             status = wrong.main(list(argv))
         return status, out.getvalue()
 
-    def fake_ask(self, key, state, questions, deadline, console=drex_api.CONSOLE, extra=None):
+    def fake_ask(self, key, state, questions, deadline, console=drex_api.CONSOLE, extra=None, received=None):
         self.extras.append(dict(extra or {}))
-        return GateTests.fake_ask(self, key, state, questions, deadline, console)
+        answers = GateTests.fake_ask(self, key, state, questions, deadline, console)
+        if extra and self.console_accepts and received is not None:
+            received["x-nace-gate-wrong-accepted"] = extra[wrong.HEADER]
+        return answers
 
     def setUp(self):
         GateTests.setUp(self)
         self.extras = []
+        self.console_accepts = True
 
     def test_the_command_keeps_counts_only_and_sends_nothing(self):
         with mock.patch.object(drex_api, "post", side_effect=AssertionError("no request")):
@@ -281,13 +287,28 @@ class GuardWrongTests(unittest.TestCase):
         self.assertEqual(self.extras[-1], {"X-Nace-Gate-Wrong": "stopped=0, missed=1"})
         self.assertEqual(wrong.pending(), {"stopped": 0, "missed": 0})
 
-    def test_the_header_reaches_the_console(self):
+    def test_counts_stay_until_a_console_says_it_accepted_them(self):
+        # A console without the header (prod before drex#2427) answers 2xx and keeps nothing.
+        wrong.add("stopped")
+        self.console_accepts = False
+        self.run_gate("Bash", {"command": "make build"})
+        self.run_gate("Bash", {"command": "make test"})
+        self.assertEqual(self.extras, [{"X-Nace-Gate-Wrong": "stopped=1, missed=0"}] * 2)
+        self.assertEqual(wrong.pending(), {"stopped": 1, "missed": 0})
+        self.console_accepts = True
+        self.run_gate("Bash", {"command": "make lint"})
+        self.assertEqual(wrong.pending(), {"stopped": 0, "missed": 0})
+
+    def test_the_header_reaches_the_console_and_its_answer_comes_back(self):
         console = Console({"/v1/systemone": lambda _b: (200, {"answers": {"asked": {"noul": 0.5}}})})
+        console.answer_headers = {"X-Nace-Gate-Wrong-Accepted": "stopped=3, missed=0"}
         self.addCleanup(console.close)
         questions = {"asked": {"type": "noul", "instructions": "?"}}
         extra = {wrong.HEADER: wrong.header({"stopped": 3, "missed": 0})}
-        REAL_ASK("k", "s", questions, time.monotonic() + 5, console.url, extra=extra)
+        received = {}
+        REAL_ASK("k", "s", questions, time.monotonic() + 5, console.url, extra=extra, received=received)
         self.assertEqual(console.headers[-1]["x-nace-gate-wrong"], "stopped=3, missed=0")
+        self.assertEqual(received["x-nace-gate-wrong-accepted"], "stopped=3, missed=0")
 
 
 class CredentialDirectoryTests(unittest.TestCase):

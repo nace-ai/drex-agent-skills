@@ -46,7 +46,8 @@ and tells the person how to let the call run. `DREX_GATE=off` in their environme
 Sent to Drex, and nothing else: the call (the command, paths, and for `Write` and `Edit` the new content, cut at
 6,000 characters), the user's own messages, the working and home directories, the policy rules, and the content of up
 to three scripts the call runs. The gate logs none of it. When the person has used `/drex:guard-wrong`, the first
-request also carries its two counts in `X-Nace-Gate-Wrong` (`wrong.py`), and nothing about the call they were for.
+request also carries its two counts in `X-Nace-Gate-Wrong` (`wrong.py`), and nothing about the call they were for;
+they are taken off when the answer echoes them in `X-Nace-Gate-Wrong-Accepted`.
 """
 
 from __future__ import annotations
@@ -266,11 +267,14 @@ def wrong_counts() -> dict:
 def send(groups: List[List[Part]], token: str, deadline: float, report: Optional[dict] = None) -> bool:
     """One Drex request per group of parts that ask the same thing, MAX_PARALLEL at a time. Only the network runs in
     threads: the session state is read and written by the caller, in order. The first group's request carries the
-    `/drex:guard-wrong` counts in `report`; True when Drex answered it, and the counts were taken off."""
+    `/drex:guard-wrong` counts in `report`; True when the console's answer said it accepted them
+    (`X-Nace-Gate-Wrong-Accepted`, the same counts back), and they were taken off. A console that does not know the
+    header answers without it, and the counts wait for a later request."""
     import drex_api
     from drex_api import Unavailable
 
     carried = None
+    received: dict = {}
     if report:
         import wrong
 
@@ -280,7 +284,9 @@ def send(groups: List[List[Part]], token: str, deadline: float, report: Optional
         extra = carried if group is groups[0] else None
         try:
             if extra:
-                answers = drex_api.ask(token, group[0].asked, group[0].questions, deadline, extra=extra)
+                answers = drex_api.ask(
+                    token, group[0].asked, group[0].questions, deadline, extra=extra, received=received
+                )
             else:
                 answers = drex_api.ask(token, group[0].asked, group[0].questions, deadline)
             error = None
@@ -297,6 +303,9 @@ def send(groups: List[List[Part]], token: str, deadline: float, report: Optional
     if not carried or groups[0][0].answers is None:
         return False
     import wrong
+
+    if received.get(wrong.ACCEPTED_HEADER.lower()) != carried[wrong.HEADER]:
+        return False
 
     wrong.delivered(report, min(deadline, time.monotonic() + 0.2))
     return True
