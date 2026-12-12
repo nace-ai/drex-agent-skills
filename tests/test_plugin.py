@@ -201,8 +201,11 @@ class PluginTests(unittest.TestCase):
         self.assertIsNone(re.search(r"skills/drex(?![-\w])", readme))  # no old single-skill path
         self.assertIn("console.nace.ai/login", readme)
         self.assertIn("export DREX_API_KEY='paste-your-key-here'", readme)
-        self.assertIn("claude plugin marketplace add nace-ai/drex-agent-skills", readme)
-        self.assertIn("claude plugin install drex@nace-ai --config make_default=true", readme)
+        # One command adds the marketplace and installs (CON-554); the gate is one setting on it.
+        self.assertIn("claude plugin install drex --marketplace nace-ai/drex-agent-skills --config make_default=true", readme)
+        self.assertIn("claude plugin install drex --marketplace nace-ai/drex-agent-skills --config gate=true", readme)
+        self.assertNotIn("claude plugin marketplace add", readme)
+        self.assertIsNone(re.search(r"\$\d+\.\d", readme.split('<a id="command-gate"></a>', 1)[1].split('<a id="done-gate"></a>', 1)[0]))
         self.assertIn("Not logged in · Please run /login", readme)
         self.assertIn("~/.zshrc", readme)
         self.assertIn("https://learn.chatgpt.com/docs/build-skills", readme)
