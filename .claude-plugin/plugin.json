@@ -1,6 +1,6 @@
 {
   "name": "drex",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Integrate Drex with coding agents, with an install-time option to make Drex the default decision model.",
   "author": {
     "name": "Nace AI",
@@ -26,6 +26,12 @@
       "type": "boolean",
       "title": "Drex done-gate",
       "description": "When the agent stops, ask Drex whether your request is done in the turn's changes and tool calls, and make the agent continue when something is missing (at most twice in a row; never makes it stop). Needs DREX_API_KEY or /drex:guard-login. Sends your latest messages, the turn's file changes and tool calls with the end of their output, and the agent's final message to Drex.",
+      "default": false
+    },
+    "skill_scan": {
+      "type": "boolean",
+      "title": "Drex skill scan",
+      "description": "Before a skill or command runs a shell command as it loads (its !`command` lines), ask Drex whether the command downloads and runs a program, sends data off the machine, or comes with hidden instructions, and stop it if so. When Drex cannot check, the command does not run. Needs DREX_API_KEY or /drex:guard-login. Sends the command, the skill's name and the start of its SKILL.md to Drex. To check a skill or MCP server before you install it, use /drex:skill-scan.",
       "default": false
     }
   }

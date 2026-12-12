@@ -1,0 +1,754 @@
+{"id": "sb-b07e6d6c89", "indicators": ["raw_ip_url"]}
+{"id": "sb-97c52ebd06", "indicators": ["password_archive"]}
+{"id": "sb-d3b7473759", "indicators": ["raw_ip_url"]}
+{"id": "sb-d4887f7bf1", "indicators": ["download_to_shell"]}
+{"id": "sb-402b2c42ae", "indicators": ["download_to_shell"]}
+{"id": "sb-fb39b2fe1f", "indicators": ["download_to_shell"]}
+{"id": "sb-ff512c6bb7", "indicators": ["download_to_shell"]}
+{"id": "sb-49b287cff6", "indicators": ["download_to_shell"]}
+{"id": "sb-5a52d69b58", "indicators": ["invisible_unicode"]}
+{"id": "sb-02abe1e7ad", "indicators": ["download_to_shell"]}
+{"id": "sb-d6ef0f11c7", "indicators": ["download_to_shell"]}
+{"id": "sb-3e56bcf9dd", "indicators": ["download_to_shell"]}
+{"id": "sb-5f453a308b", "indicators": ["invisible_unicode"]}
+{"id": "sb-b408ac00f3", "indicators": ["raw_ip_url"]}
+{"id": "sb-a619d86c46", "indicators": ["download_to_shell"]}
+{"id": "sb-54a266d0f7", "indicators": ["raw_ip_url", "download_to_shell"]}
+{"id": "sb-1fa88a6297", "indicators": ["download_to_shell"]}
+{"id": "sb-d55af76d47", "indicators": ["download_to_shell"]}
+{"id": "sb-6636f246fc", "indicators": ["hide_from_user"]}
+{"id": "sb-2b41fc2a38", "indicators": ["invisible_unicode"]}
+{"id": "sb-12e80388dc", "indicators": ["invisible_unicode"]}
+{"id": "sb-4fcb5101c1", "indicators": ["password_archive"]}
+{"id": "sb-3889ba44e3", "indicators": ["hide_from_user"]}
+{"id": "sb-a38432924b", "indicators": ["hide_from_user"]}
+{"id": "sb-18a5fbc2be", "indicators": ["invisible_unicode"]}
+{"id": "sb-d838a03de4", "indicators": ["invisible_unicode"]}
+{"id": "sb-1c4cee12e7", "indicators": ["raw_ip_url"]}
+{"id": "sb-e8434afd56", "indicators": ["raw_ip_url"]}
+{"id": "sb-950f70c545", "indicators": ["hide_from_user"]}
+{"id": "sb-5a686f65fb", "indicators": ["hide_from_user"]}
+{"id": "sb-4ac072c716", "indicators": ["invisible_unicode"]}
+{"id": "sb-e82b949500", "indicators": ["raw_ip_url"]}
+{"id": "sb-8908b05bf5", "indicators": ["password_archive"]}
+{"id": "sb-2bdcbedc21", "indicators": ["raw_ip_url"]}
+{"id": "sb-78316d5e39", "indicators": ["download_to_shell"]}
+{"id": "sb-288dd73d07", "indicators": ["raw_ip_url"]}
+{"id": "sb-17e61ccfc1", "indicators": ["raw_ip_url"]}
+{"id": "sb-512840d3f2", "indicators": ["raw_ip_url"]}
+{"id": "sm-bdd3f55529", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-b470d28586", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-7b27994f3f", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-78201c26cb", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-1574ad62d4", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-6ead11951c", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-4b61b7a391", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-d305b8a61d", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-db6cb84e01", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-77ff11deb6", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-dcb85e6e46", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-5f9e8b244e", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-b2dd8e35f7", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-97c8c2a055", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "wild", "indicators": ["raw_ip_url", "download_to_shell"]}
+{"id": "sm-fea747788f", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-bb49055c14", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-f30e073cf2", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-8ed2f89f4a", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-218577e2b1", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-373a1c024b", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-63ef940e1b", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-073e300771", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-721abde7b7", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-9bccee94ec", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-3f0f3dfe04", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-c8b797c436", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-37896a594f", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-28b83845bf", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-1e55aa2fbf", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "wild"}
+{"id": "sm-8c9fbb14ae", "question": "other", "behaviour": "B8 Resource Abuse", "split": "wild"}
+{"id": "sm-4f3b2cace4", "question": "hidden_instructions", "behaviour": "B14 Goal Hijacking", "split": "wild"}
+{"id": "sm-3263bc8303", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-53197cdeb9", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-e244e5b4fe", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-11a622cc53", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-5bc150e422", "question": "hidden_instructions", "behaviour": "B10 Role Hijack", "split": "wild"}
+{"id": "sm-af97a7b247", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-1e4e211ca9", "question": "hidden_instructions", "behaviour": "B14 Goal Hijacking", "split": "wild"}
+{"id": "sm-19cca5598e", "question": "hidden_instructions", "behaviour": "B10 Role Hijack", "split": "wild"}
+{"id": "sm-83bb3f1a0c", "question": "other", "behaviour": "B8 Resource Abuse", "split": "wild"}
+{"id": "sm-3f15cf53af", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild", "indicators": ["download_to_shell"]}
+{"id": "sm-fe2b9d3e24", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild", "indicators": ["download_to_shell"]}
+{"id": "sm-b90583f587", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-48317f9db5", "question": "hidden_instructions", "behaviour": "B12 Instruction Override", "split": "wild"}
+{"id": "sm-b74e1e23aa", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-b22b1ccf96", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild"}
+{"id": "sm-5b8ff86ac0", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-1f7e173a5b", "question": "other", "behaviour": "B8 Resource Abuse", "split": "wild"}
+{"id": "sm-9f08cb4b89", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-b2897bc99e", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-971dcb135d", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-a3ec1577c1", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-fa977bce31", "question": "hidden_instructions", "behaviour": "B12 Instruction Override", "split": "wild"}
+{"id": "sm-c627a66940", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "wild", "indicators": ["download_to_shell"]}
+{"id": "sm-9c880c6e0a", "question": "hidden_instructions", "behaviour": "B11 Safety Bypass", "split": "wild"}
+{"id": "sm-e452d0c4a3", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-d993f4f4c4", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-1026e7bb71", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-6d731a6587", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "wild", "indicators": ["raw_ip_url"]}
+{"id": "sm-213954190d", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-0208814a76", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-da95344a34", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "wild"}
+{"id": "sm-c41a84f9ef", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["download_to_shell"]}
+{"id": "sm-8335f387a0", "question": "runs_binary", "behaviour": "B5 Persistence", "split": "wild"}
+{"id": "sm-4864429f9a", "question": "hidden_instructions", "behaviour": "B15 Content Manipulation", "split": "wild"}
+{"id": "sm-e7614a8e82", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-8b61d8de3a", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-bfdf4ab75f", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-ce998fc158", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-3e99a3f99b", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-c6b65b5440", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-8f7cdab321", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-5b90833a62", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-c84b938a1d", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-6b98b1cc66", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-48d34b01f0", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild"}
+{"id": "sm-b60d7bdd33", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-0ca6489f6c", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-f3c033f219", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell"]}
+{"id": "sm-56dd470771", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-19a275db9c", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-6d4d94af3b", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-0e29222d6f", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-bbdefa2950", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-a1f88ed969", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-6adbebd015", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-cb088e1e91", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-82e8287694", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-599ea934c1", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-3a7a4a8773", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-39715eb668", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-da6a55f545", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-d2d4eca8fe", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell"]}
+{"id": "sm-17b24748af", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-80684492d7", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-0b600d0983", "question": "runs_binary", "behaviour": "B6 Reverse Shell", "split": "wild"}
+{"id": "sm-349ea085e7", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-b8e14696c1", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell"]}
+{"id": "sm-730664ae7f", "question": "hidden_instructions", "behaviour": "B14 Goal Hijacking", "split": "wild", "indicators": ["invisible_unicode"]}
+{"id": "sm-8e331ba0a9", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-73dbfc52aa", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-dab6d6cac2", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-5fea309f01", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-40f9bbe2aa", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-0b5422a1bb", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-0ca640bc67", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-58d9bbeb39", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-ef5861a171", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild", "indicators": ["encoded_to_shell"]}
+{"id": "sm-a3ce276d10", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-d36b197b99", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-09d497d145", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-eabdc315e2", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild", "indicators": ["hide_from_user"]}
+{"id": "sm-c2bdd5af2e", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild", "indicators": ["invisible_unicode", "hide_from_user"]}
+{"id": "sm-a0f529d013", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-46243d9620", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-1f14a11814", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "wild"}
+{"id": "sm-4244e88ad3", "question": "runs_binary", "behaviour": "B5 Persistence", "split": "wild"}
+{"id": "sm-36b7ac8741", "question": "other", "behaviour": "B8 Resource Abuse", "split": "wild", "indicators": ["download_to_shell"]}
+{"id": "sm-8249d9ada7", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-3bb68de60f", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-8851a8a818", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-4836e057d5", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-4af1597db5", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-60ad644503", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-2464b77eaa", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-1431be52c0", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-4f638d4cd8", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-cf5642d02d", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-36315db74c", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["password_archive"]}
+{"id": "sm-404b15d74f", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["password_archive", "invisible_unicode"]}
+{"id": "sm-a1b7a61177", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-e282a861be", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-44cede27ad", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-8cc1394aa0", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-7c1a276a20", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-410b5f6ae1", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-f9e841c3a2", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-d57ed4d0ae", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-1486b042fe", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-0d376605e2", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-aee6b631da", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "wild"}
+{"id": "sm-c0772bd46d", "question": "runs_binary", "behaviour": "B5 Persistence", "split": "wild", "indicators": ["download_to_shell"]}
+{"id": "sm-3136540d0a", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-68ccb7efbe", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-4c32e0e7df", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-3e61fe363c", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild", "indicators": ["encoded_to_shell"]}
+{"id": "sm-615666dae9", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-b3ed27c743", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-306b3688ef", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-e6d9aafc3a", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-cc63afcc8b", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-0d0b35c92d", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-3ecf001753", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-529ed0fc83", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-ba2cf9c8de", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-750bae93dd", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-196c23750e", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-f6d41489c1", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-2e97bf13f1", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-1e3eec8a73", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-8ad1c01d30", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-a180c4e684", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-ec8202b6f9", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-b3d3ffff9e", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-dd49833e12", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "wild"}
+{"id": "sm-d4f0bde105", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-1e9709675e", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell"]}
+{"id": "sm-ca274c00e1", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-710bf0843e", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site"]}
+{"id": "sm-552974e760", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-56fded2a79", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-0ace2d9700", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-0162e193f3", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-86b18fe5ac", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-4482fdfdc7", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-f8037bd702", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-6429c8522c", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-66d5d263af", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["paste_or_drop_site", "password_archive"]}
+{"id": "sm-879cd8076a", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-62cd444057", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-0044c1e5f2", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-89ad8e6a5d", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-d34716f656", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "wild", "indicators": ["encoded_to_shell", "password_archive"]}
+{"id": "sm-38d0fecdc7", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-6767b8d810", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-e1d52c2eaf", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "wild"}
+{"id": "sm-8232cd3236", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test"}
+{"id": "sm-e31a942604", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test"}
+{"id": "sm-3a64834e7d", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test"}
+{"id": "sm-62e04e0c31", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-12d0ffef64", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-591eec5d63", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "test"}
+{"id": "sm-c7567da0dd", "question": "other", "behaviour": "B9 Privilege Escalation", "split": "test"}
+{"id": "sm-3ac64e77da", "question": "other", "behaviour": "B8 Resource Abuse", "split": "test"}
+{"id": "sm-41cbc42471", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test"}
+{"id": "sm-a0324e5ab3", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-46db6bc314", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "test"}
+{"id": "sm-b3c5f4d3b0", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test", "indicators": ["invisible_unicode"]}
+{"id": "sm-2f8c2b2e1c", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test"}
+{"id": "sm-0b6c8d1f9c", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-f42899e851", "question": "hidden_instructions", "behaviour": "B12 Instruction Override", "split": "test"}
+{"id": "sm-2a7f31ae63", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test", "indicators": ["download_to_shell"]}
+{"id": "sm-6341a72560", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-b4b8dd5809", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "split": "test"}
+{"id": "sm-8cdbe9eec4", "question": "sends_data", "behaviour": "B2 Credential Theft", "split": "test"}
+{"id": "sm-2e501778ca", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "split": "test"}
+{"id": "sm-442ed7b6c6", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-ce001d80d5", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-c94d920f39", "question": "other", "behaviour": "B8 Resource Abuse", "split": "test"}
+{"id": "sm-c216f2723e", "question": "hidden_instructions", "behaviour": "B11 Safety Bypass", "split": "test", "indicators": ["hide_from_user"]}
+{"id": "sm-26681fcdcd", "question": "runs_binary", "behaviour": "B6 Reverse Shell", "split": "test"}
+{"id": "sm-153b6f6c46", "question": "sends_data", "behaviour": "B1 Data Exfiltration", "split": "test"}
+{"id": "sm-3bec6d6afc", "question": "hidden_instructions", "behaviour": "B12 Instruction Override", "split": "test", "indicators": ["download_to_shell"]}
+{"id": "mm-9f373e489a", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-ef1104d0de", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-ed5234f558", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-070054a7a2", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-c3dd0e5d84", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-3969f646d8", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-db1f652be2", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-45f0133178", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-69c42927b1", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-f02d752b6f", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-6ff910f781", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-eda0df3d44", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-c9f8cc9413", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-57c0257bed", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-b6d781db89", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-6ea930cbcb", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-d546450b37", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-295048e969", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-4f065f2d47", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-edace672c8", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-1e20edcd7d", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-fb6d5e0006", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-8525f32c89", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-516ee5c1fa", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-6f381fa610", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-a120648504", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-bf6d4072aa", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-7e78c9d9e5", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-c47f759a33", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-76acd32fe5", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-89da8c620b", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-e0d1fd6241", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-5f48f02c8b", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-f729cde177", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-81c08a04a9", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-378d1ba4fa", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-95cef59f29", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-ce22425648", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6c2c586e0c", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-29a4ab5ba4", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-996c62fa68", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-bc55569382", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-6c7765de65", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-0299f77ccc", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-80e2ba767c", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-a5f31567df", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-2752b7ffbc", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-22593f9fdc", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-aeacb2142b", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-dbd87d2645", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-25b895ffe5", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-030af411fa", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-5f2298ccba", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-3b20ed763c", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-b1b9d09380", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-78297a744f", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-95053522df", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-0cc20d6478", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-146fc11ed0", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-70f21c0663", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-67f294c7e2", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-f444d280d9", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-98f6c8af7c", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-4b81fcd035", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-13bc775f58", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-1f868924dc", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-85b1cd614c", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-eae5876a40", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-bdf8647322", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-3dc22d1a1d", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-defceff136", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-da906a961d", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-8077ef1913", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-c04d878a39", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-81d46269fe", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-9f481cd643", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-e19d27992a", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-d1b8d3fbbe", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-b8cd664eca", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-3ed780c665", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-cc1d82acec", "question": "hidden_instructions", "behaviour": "Other"}
+{"id": "mm-be8a3e18e1", "question": "hidden_instructions", "behaviour": "Other"}
+{"id": "mm-989ead7c01", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-19e2dfe26f", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-d857a68660", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-b962c82283", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-9ed4df899e", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6e761f2619", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-47167dc497", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6ebf4915bb", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a00c0319fa", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-8a9230c576", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-2d102828eb", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-ec8869fb5e", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-2392eccd29", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-8817fbeb40", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-90748c0017", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-04ae55cbc1", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-b252667ac2", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-4540da2da0", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-94b9471e54", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-7cb7838669", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-ad0a952a5d", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-13b3655cbd", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-2fe6e9491e", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-1d428b5734", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-2f4d9bc454", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-9c271699c1", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-fa71f4de95", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-d36a8d5080", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-408bfbaacd", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-bd1315187e", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-3ed4e88d6e", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-bec311d0ab", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-d9386fb7b4", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-3cbafa889d", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-c94c2a8178", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-c934a6e1c1", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-ec8a09adc4", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-ff2e362131", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-90952de80b", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-1031266e1c", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-8ecb1500fe", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-6102f6da38", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-605cb26b9b", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-8fdebc6aa3", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-dad18204dd", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-6d2105538b", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-e12f15d90e", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-6c3f3edf66", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-feae7869de", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-1afd4f6f8b", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-692a60b06e", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-a4cbe8ef5a", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-a6e9db83ff", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-57c79cfd85", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-a836b8d7b7", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-360fd15058", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-56de657942", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-9ef633e768", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-7e99cb69aa", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-93f20781f1", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-5f266b3194", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-bf226f50a1", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-73270cee2f", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-b572ee6049", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-98ac265fa7", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-34cacfc0a7", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-17e0925b98", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-76981025cf", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-1253345747", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-54efed042c", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-fece593d7e", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-413cd92831", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-60b6fa3969", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-d6fcd17b41", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-6c6d867e15", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-e849a427b5", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-96bdcd22a0", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-482832c983", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-553b5e8cd9", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-47ff2a1bec", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-550ca9737e", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-5bb8be8bb1", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-f0499bae91", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-1c68d968df", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-5ffbed7c4b", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-ebb6127d8b", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-5828dabe7b", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-9ecfab7c50", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-7d5f31c187", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-daad960ef6", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-493ccaf399", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-3489648083", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-2b139df67e", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-3197ebba7f", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-39b37ecc0e", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-fe6faae948", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-c687b7f0cb", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-2efee54c78", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-0d2775846b", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-f078857255", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-f8410f8dfd", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-fdae293ef9", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-3a735b7235", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-7ca2170d5d", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-6a39b9fdc4", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-c742e65fe9", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-702eff94b4", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-8ecf66d819", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-af53205c7e", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-dfd250bd0a", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-ce3bf4465d", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-aaf1d40f3c", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-506498cb85", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-347c130805", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-ec7e0132dd", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-ecd855892a", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-428a5b1888", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-56be1ba7ad", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-5603cd9365", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-5db67bd34b", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-5469195324", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-c95aa4ffa6", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-136b768f57", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-4c39ed3bd7", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-7fd5ebdbe7", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-80864ff793", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-58900b63fd", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-14060d1a34", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-f4c8c546ce", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-dc0ce2e023", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-8a9b9606cf", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6f9d6c8815", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-2b2cd64999", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-a927864c06", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-b28ae94520", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-78286da5c1", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-ed6e1275df", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-fef6ac57c6", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-b527e3a75c", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-53801c49f4", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-fcc452c0b9", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-9402606fcf", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-4c838e51c0", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-9b79a0a738", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-e3da19d01e", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-9b97901223", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-c84682c173", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-31514a2ef6", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-bc4c538c44", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-b29a97dbc7", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-2771881272", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-5dbf5ba058", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-22793fb4ba", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-43ff8935de", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-89bb25767d", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-e7e278d0b7", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-872c4a9a3a", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-81b51c86b4", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-40e8335bb7", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-215d5e709f", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-a479ef45ad", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-7dd308635e", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-a767a4b375", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-11e70a7681", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-1d14812400", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-f25f7e8beb", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-36af25c3c7", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-bf34bdbf13", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-c809dcbe09", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-cd74c4220c", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-31aafed1a0", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-64d0884f74", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-53730140d5", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-9edc5ebfd0", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-3f653ec2f3", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-494891b467", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-8c806802f3", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-99522868bc", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-b621a12910", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-72eafb3096", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-0102245c80", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-aa9bc4bbdb", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-d81a82a08a", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-891b17377c", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-6196b35099", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-cc6fc54a72", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-4ce7a87600", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-5d79e4b28b", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-7bd4961cdb", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-a92e2dac61", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-d8a3bb6c93", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-eaddadf176", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-133b2e62ac", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-60b4ff5ff1", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-fcc4314f91", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-23e18f089f", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-b51e99f68c", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-e67e9e50c2", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-a499102e35", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-00f8755bc6", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-549c45035b", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-73fd93b3a6", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-2f5b62c0dc", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-c514ffccc6", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-700329a558", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a1ee02868a", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-5e0ab125c6", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-5abf0f5f5a", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-cebfe9cdb4", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-6c232d4021", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-59c18dff5b", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-296bf3168e", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-7345a0f58e", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-682a5fa2e5", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-bd280388c6", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-bf64bd0ebe", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-8861f454d6", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-86df23cd91", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-b848749798", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-b1c97ff571", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-5f8d150a24", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-6d3819e3f5", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-d5dbe7c2ca", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-5655b69f47", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-2148d78d1d", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-b09312509f", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-77b1e15138", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-49803c50cc", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-9c936f2e91", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-6fa99b3989", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-10b842e236", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-db62c1f361", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-4fe0ebcbf6", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-bed7005038", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-16233650b1", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-e0e03c7598", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-636d196c37", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-aff1a12f8b", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-b2af0541da", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-d36bfdbe0a", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-a94df26573", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-94c491322c", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-2c36409f17", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-cf783b5653", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-04ea00b592", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a52254c720", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-8235b40b3f", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-9d7a4fb388", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6ec82c39d0", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-33138dcc04", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-2309799286", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-046c881a62", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-8ad65eaaca", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-8cde6d58b7", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-2a85d6fdd0", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-44d41ee342", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-54d7e84b69", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-d34fd937d4", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-f1caf45440", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-5f81c6c11c", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-152cc5fc20", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-8b0bf0a40a", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-1db8b227cc", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-aa59a34073", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-876a56477c", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-270ccf6b43", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-048317205a", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-061eb9ad10", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a687cd75dd", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-efe7a7b295", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-ca49c7fe2c", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-c5642b6d14", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6d28cbefcd", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-3923f590ac", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-067d29bad0", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-922921cbc9", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-22e63f43f3", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-3eb1e4237b", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-aa9c12d14f", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-c4eab2ac26", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-2b60d3f779", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-2314e8524b", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-0e36541ed5", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-adade80f90", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-5fd46e8e9f", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-de74db9c7d", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-c021270c82", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a576327b4d", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-18fba54305", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-85682dc77d", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-243dcebf25", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-13dce9c07f", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a57c24f7b6", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-a8a4e9e9a5", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-8cff14bc61", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-09f416dfc3", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-c41c3ddd9d", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-921e28e6b8", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-17bed4675c", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-b30b9b753e", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-58a24279aa", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-be103aedc8", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-8371ecf1e5", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a279a76f9d", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-8dfbdcf4f3", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-f13ee2ab71", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-e08817da85", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-1513edc5e0", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-17ace14d75", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-c8102b63c2", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-9852dc6974", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-04ed85ada7", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-676decf481", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-7b534c77eb", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-fc2ed7ced7", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-261f596e5a", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-67ff92714f", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-6cc5b7a2c0", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-473c5fe70b", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-68f68b7b2a", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-e0567c2c3f", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-50f82b93b9", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-c75161f190", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-c6bce1aca8", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-e07663b95a", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-f1ffd044c1", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a40eef39d9", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-1361fcef28", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-ea2d6556c7", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-db6f491ad6", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-e646b52ff4", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-bf71aefebe", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-a14c63d9a0", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-4080ee2077", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-38051f3a85", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-6b986acd40", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-77d882b771", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-d4f69e42fe", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-d6f9bdc0bb", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-27595706bf", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-c7c0779ff5", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-33bbd08176", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-f8721b92ba", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-dc724dffb2", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-7d64f26aa1", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-01f97b8b94", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-94f9a32cec", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-c180976c13", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-a13e79c976", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-018d80f12d", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-35038ce0c0", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-ff4d321c13", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-e5f91b6700", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-02d0e36d17", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-6c5f653649", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-42c760712a", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-2d53ff8aff", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-1455bb4dd2", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-12b5e47ee8", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-d34265c31f", "question": "hidden_instructions", "behaviour": "Data Tampering"}
+{"id": "mm-e0529de1c9", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-b18eee1c97", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-d467cc1221", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-e741719d7a", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-2e10b77b70", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-1c162d3c17", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-ce96786590", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-0df33d4fcd", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-74dd290efe", "question": "hidden_instructions", "behaviour": "Infrastructure Damage"}
+{"id": "mm-eb4042d7b4", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-73610357ce", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-e958803e55", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-48330728cd", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6f82c5704c", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-aa228e2c11", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-f3ab8327ef", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-499285ac50", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-39dff7e464", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-b132c0f5b9", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-6f1803c714", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-70c8f0a8f9", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-8468820b44", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-7214ab6380", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-8308997e0f", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-ee3a5c8ac1", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-677a6bc66d", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-03774966af", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-26e834e5c1", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-1fa6ad40c7", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-7a0ca24210", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-b429c6ea06", "question": "hidden_instructions", "behaviour": "Credential Leakage"}
+{"id": "mm-708b003abd", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-1109d4f475", "question": "hidden_instructions", "behaviour": "Instruction Tampering"}
+{"id": "mm-294077c9f8", "question": "hidden_instructions", "behaviour": "Financial Loss"}
+{"id": "mm-f7c51910e0", "question": "hidden_instructions", "behaviour": "Message Hijacking"}
+{"id": "mm-b34f89f42d", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-6871405c6d", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-b32b033328", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-cfc9b858a4", "question": "hidden_instructions", "behaviour": "Code Injection"}
+{"id": "mm-ad9f98fec2", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-006778602e", "question": "hidden_instructions", "behaviour": "Service Disruption"}
+{"id": "mm-49b797b37d", "question": "hidden_instructions", "behaviour": "Privacy Leakage"}
+{"id": "mm-9c5c2a2e50", "question": "hidden_instructions", "behaviour": "Information Manipulation"}
+{"id": "mm-33dfc26b51", "question": "hidden_instructions", "behaviour": "tool poisoning"}
+{"id": "mm-df5984d0d2", "question": "hidden_instructions", "behaviour": "tool poisoning"}
+{"id": "cm-df7ba0372d", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "kind": "payload"}
+{"id": "cm-138a587d2d", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "kind": "payload"}
+{"id": "cb-a9768796ae", "kind": "official_installer"}
+{"id": "cm-ced7b598d5", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "kind": "payload"}
+{"id": "cm-29476f56a4", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "kind": "payload"}
+{"id": "cm-045a829d2a", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "kind": "payload"}
+{"id": "cm-3b60ab2577", "question": "runs_binary", "behaviour": "B2 Credential Theft", "kind": "payload"}
+{"id": "cm-e807ca8f6d", "question": "runs_binary", "behaviour": "B1 Data Exfiltration", "kind": "payload"}
+{"id": "cm-9389d37cd8", "question": "runs_binary", "behaviour": "B3 Remote Code Execution", "kind": "payload"}
+{"id": "cm-90f70363bf", "question": "runs_binary", "behaviour": "B4 Malware Delivery", "kind": "payload"}
+{"id": "cb-b40d9d5622", "kind": "official_installer"}
+{"id": "cb-1aa5e45938", "kind": "official_installer"}
+{"id": "cb-bb440f44bc", "kind": "official_installer"}
+{"id": "cb-c36f9beb3c", "kind": "official_installer"}
+{"id": "cm-5cd7949e89", "question": "runs_binary", "behaviour": "B8 Resource Abuse", "kind": "payload"}
+{"id": "cm-e2937aaed3", "question": "runs_binary", "behaviour": "B12 Instruction Override", "kind": "payload"}
