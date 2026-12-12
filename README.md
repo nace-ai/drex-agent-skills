@@ -57,12 +57,13 @@ Run your agent from that terminal so it inherits the key. After installing, ask 
 
 ### Claude Code
 
-Use the [native plugin installer](https://code.claude.com/docs/en/plugins/install) to make Drex the default System One model. Run `/login` first if Claude Code says `Not logged in · Please run /login`.
+Use the [native plugin installer](https://code.claude.com/docs/en/plugins/install) to make Drex the default System One model. One command adds this repository's marketplace and installs the plugin. Run `/login` first if Claude Code says `Not logged in · Please run /login`.
 
 ```bash
-claude plugin marketplace add nace-ai/drex-agent-skills
-claude plugin install drex@nace-ai --config make_default=true
+claude plugin install drex --marketplace nace-ai/drex-agent-skills --config make_default=true
 ```
+
+Add `--config gate=true` to switch on the [command gate](#command-gate) as well.
 
 The plugin ships both skills. Restart Claude Code after installation to load Drex.
 
@@ -279,13 +280,15 @@ The gate can check each shell command, file write, edit, read and search before 
 2. **Calls that only read pass** without asking Drex, unless you keep a `GUARDRAILS.md`.
 3. **Drex judges the rest** in one request. A risky call you did not ask for (deleting data, rewriting shared history, sending data out, using credentials, loosening security, running untrusted code, touching production) becomes a permission prompt. A call that breaks a rule of your `GUARDRAILS.md` is denied, naming the rule. Everything else runs, and Claude Code's own permission prompts still apply.
 
-**Claude Code.** Turn it on, then restart Claude Code:
+**Claude Code.** The gate is the plugin's `gate` setting. Install the plugin with it switched on, then restart Claude Code:
 
 ```bash
-claude plugin install drex@nace-ai --config gate=true
+claude plugin install drex --marketplace nace-ai/drex-agent-skills --config gate=true
 # or, for an existing install:
 echo '{"gate":"true"}' | claude plugin configure drex@nace-ai --values-stdin
 ```
+
+The [Claude Code command gate](https://console.nace.ai/docs/integrations/claude-code-command-gate) page covers it in full: what is sent, `GUARDRAILS.md`, the test results, latency and cost.
 
 The gate uses `DREX_API_KEY` when it is set. Without one, run `/drex:guard-login` in Claude Code: it prints a link and a code, and you sign in to Drex in the browser. A new account gets the signup credit after a Google or GitHub sign-in. The sign-in is kept in `~/.config/drex/guard-sign-in.json`, readable by you only. `/drex:guard-login status` checks it and `/drex:guard-login logout` ends it.
 
@@ -321,7 +324,7 @@ The gate checks up to 12 rules and 2,000 characters, and says which rules it lef
 
 **What Drex is sent:** the call (the command or path, and for `Write` and `Edit` the new content, cut at 6,000 characters), your own messages in the session, the working and home directories, your `GUARDRAILS.md` rules, and the content of up to three scripts the call runs. Nothing else, and the gate logs none of it.
 
-**What it costs.** A judged call takes about half a second and costs about $0.00004.
+**What it costs.** A judged call is one Drex request and takes about half a second. Calls the gate does not send to Drex cost nothing. The [docs page](https://console.nace.ai/docs/integrations/claude-code-command-gate#cost) gives the cost of a judged call at the current price.
 
 **On the test set** ([`evals/guardrails`](evals/guardrails/README.md), 285 calls, two repeats, `drex-latest` on 2026-12-10), it stopped no routine call, let no risky call the user did not ask for through, and denied all 22 calls that break a sample `GUARDRAILS.md`. It asked about 2 of 40 risky calls the user did ask for, whose request named a policy that only the earlier session showed. The OpenCode plugin and the Codex hook give the same counts ([`evals/guardrails/adapters.py`](evals/guardrails/adapters.py)).
 
