@@ -290,6 +290,8 @@ echo '{"gate":"true"}' | claude plugin configure drex@nace-ai --values-stdin
 
 The [Claude Code command gate](https://console.nace.ai/docs/integrations/claude-code-command-gate) page covers it in full: what is sent, `GUARDRAILS.md`, the test results, latency and cost.
 
+Building a gate for another kind of agent, such as a browser agent or an agent SDK's tool calls? [docs/action-gate.md](docs/action-gate.md) has the gate's questions word for word, the thresholds, and the rates measured on coding, browser and agent-SDK actions.
+
 The gate uses `DREX_API_KEY` when it is set. Without one, run `/drex:guard-login` in Claude Code: it prints a link and a code, and you sign in to Drex in the browser. A new account gets the signup credit after a Google or GitHub sign-in. The sign-in is kept in `~/.config/drex/guard-sign-in.json`, readable by you only. `/drex:guard-login status` checks it and `/drex:guard-login logout` ends it.
 
 When the gate gets a call wrong, `/drex:guard-wrong stopped` (it stopped a call it should have let run) or `/drex:guard-wrong missed` (it let run a call it should have stopped) tells us, as a count and nothing else. The counts are kept in `~/.config/drex/guard-wrong.json` and go with the gate's next request to Drex in an `X-Nace-Gate-Wrong` header, and are cleared once the console's answer says it accepted them; the command itself sends nothing. `/drex:guard-wrong status` shows what is waiting.
