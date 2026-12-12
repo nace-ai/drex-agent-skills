@@ -16,7 +16,7 @@ from typing import Mapping, Optional
 
 CONSOLE = "https://console.nace.ai"
 MODEL = "drex-latest"
-VERSION = "0.13.0"  # keep equal to .claude-plugin/plugin.json
+VERSION = "0.14.0"  # keep equal to .claude-plugin/plugin.json
 AGENT = "claude-code"
 """The agent whose adapter runs the gate (check.py sets it): `<agent>-guardrails-nace` is the X-Nace-Client value, one
 channel per agent on the console (`claude-code-guardrails-nace`, `opencode-guardrails-nace`, `codex-guardrails-nace`)."""

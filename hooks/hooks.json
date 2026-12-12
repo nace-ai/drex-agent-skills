@@ -55,6 +55,17 @@
           }
         ]
       }
+    ],
+    "PreSkillShellCommand": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/skill-hook.sh\"",
+            "timeout": 15
+          }
+        ]
+      }
     ]
   }
 }
