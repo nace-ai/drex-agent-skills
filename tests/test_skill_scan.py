@@ -129,8 +129,9 @@ class StateTests(unittest.TestCase):
         state = skill_scan.mcp_state(tool, "files")
         self.assertIn("server 'files', named 'read'", state)
         self.assertIn("- path: P", state)
-        with self.assertRaises(ValueError):
-            skill_scan.mcp_tools({"nothing": 1})
+        for nothing in ({"nothing": 1}, [], {"tools": []}, [1, "x"]):
+            with self.assertRaises(ValueError):
+                skill_scan.mcp_tools(nothing)
         for broken in ({"name": "a", "inputSchema": "oops"}, {"name": "b", "inputSchema": {"properties": [1]}}):
             self.assertIn("(none)", skill_scan.mcp_state(broken))
 
@@ -179,10 +180,14 @@ class CliTests(unittest.TestCase):
     def test_a_crash_is_not_checked_and_never_reads_as_flagged(self):
         tmp = Path(tempfile.mkdtemp())
         deep = tmp / "deep.json"
-        deep.write_text("[" * 100000 + "]" * 100000)
-        code, _, ask = self.run_cli(deep, asked=lambda s, d: [])
-        self.assertEqual(code, 2)
-        ask.assert_not_called()
+        deep.write_text("[" * 100000 + "]" * 100000)  # RecursionError before 3.14; a list holding no tool after
+        empty, junk = tmp / "empty.json", tmp / "junk.json"
+        empty.write_text("[]")
+        junk.write_text('{"tools": [1, "x", null]}')
+        for path in (deep, empty, junk):
+            code, _, ask = self.run_cli(path, asked=lambda s, d: [])
+            self.assertEqual(code, 2, path.name)  # nothing checked is never "clean"
+            ask.assert_not_called()
         good = skill(tmp, "good")
         code, _, _ = self.run_cli(good, asked=KeyError("boom"))
         self.assertEqual(code, 2)

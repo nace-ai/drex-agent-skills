@@ -331,9 +331,10 @@ def mcp_tools(data: object) -> List[dict]:
         data = data["tools"]
     if isinstance(data, Mapping) and ("description" in data or "name" in data):
         data = [data]
-    if not isinstance(data, list):
+    tools = [tool for tool in data if isinstance(tool, Mapping)] if isinstance(data, list) else []
+    if not tools:
         raise ValueError("no MCP tools found: expected a tools/list result, a list of tools, or one tool")
-    return [tool for tool in data if isinstance(tool, Mapping)]
+    return tools
 
 
 @dataclass
@@ -451,6 +452,9 @@ def run(args: argparse.Namespace) -> int:
         except (ValueError, OSError, RecursionError) as error:
             print(f"drex-skill-scan: {printable(error, 500)}", file=sys.stderr)
             return 2
+    if not targets:  # nothing checked is never "clean"
+        print("drex-skill-scan: nothing to check", file=sys.stderr)
+        return 2
     deadline = time.monotonic() + CLI_DREX_S
     for target, (answers, error) in zip(targets, ask([t.state for t in targets], deadline)):
         target.answers, target.error = answers, error
