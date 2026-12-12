@@ -391,6 +391,7 @@ Check a skill or an MCP server before you install it, and stop the shell command
 ```bash
 /drex:skill-scan path/to/skill                     # in Claude Code, with the plugin
 npx @nace-ai/drex-skill-scan path/to/skill tools.json   # anywhere, outside Claude Code too
+npm install -g @nace-ai/drex-skill-scan            # or install it once, then: drex-skill-scan path/to/skill
 ```
 
 Each skill or tool gets a line: `flagged` with what was found, `clean`, or `not checked` with the reason. The check reads files and sends their text to Drex. It never runs, installs or opens what it checks. The scan does not start an MCP server. Get its `tools/list` result from a server you have started somewhere safe, such as a sandbox, or from the tool list its maker publishes. `--server NAME` gives the server's name, which Drex reads with each tool; the default is the file's name.
