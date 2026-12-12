@@ -11,6 +11,7 @@ npx @nace-ai/drex-skill-scan path/to/skill            # a skill directory, or it
 npx @nace-ai/drex-skill-scan tools.json               # an MCP server's tools/list result
 npx @nace-ai/drex-skill-scan --server github tools.json   # with the server's name
 npx @nace-ai/drex-skill-scan --json path/to/skill     # one JSON line per skill or tool
+npm install -g @nace-ai/drex-skill-scan              # or install it once, then: drex-skill-scan path/to/skill
 ```
 
 It prints `flagged`, `clean` or `not checked` for each, and exits 1 when something is flagged and 2 when a check
