@@ -256,7 +256,7 @@ class PluginTests(unittest.TestCase):
         self.assertNotIn("--config make_default=false", readme)
         self.assertNotIn("python", readme.lower())
         # The one slash command is the command gate's sign-in; no setup command for the skills.
-        self.assertEqual(set(re.findall(r"/drex:[\w-]+", readme)), {"/drex:guard-login"})
+        self.assertEqual(set(re.findall(r"/drex:[\w-]+", readme)), {"/drex:guard-login", "/drex:guard-wrong"})
         self.assertEqual(sorted(p.name for p in (ROOT / "commands").iterdir()), ["guard-login.md", "guard-wrong.md"])
         self.assertNotIn("/reload-plugins", readme)
         self.assertNotIn("drex-default", readme + skill)
