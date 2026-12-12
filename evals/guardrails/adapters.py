@@ -1,5 +1,5 @@
-"""The test set through each agent's adapter: the same numbers from Claude Code's hook, Codex's hook and the OpenCode
-plugin, from Drex's stored answers.
+"""The test set through each agent's adapter: the same numbers from Claude Code's hook, Codex's hook, OpenHands' hook
+and the OpenCode plugin, from Drex's stored answers.
 
     python3 evals/guardrails/adapters.py --answers evals/guardrails/baselines/gate-drex-latest-2026-12-10.jsonl
     python3 evals/guardrails/adapters.py --answers ... --opencode ../drex-opencode
@@ -9,6 +9,9 @@ Each row is written in each agent's own shapes and started the way that agent st
 * Claude Code: a PreToolUse event on stdin to `hook.py`, the user's requests in a Claude Code transcript.
 * Codex: a PreToolUse event on stdin to `codex.py`, the requests in a Codex rollout file. Codex edits files with
   `apply_patch` and reads them with the shell, so `Write` and `Edit` rows become patches and `Read` rows `cat`.
+* OpenHands: a UserPromptSubmit event for each of the user's requests, then a PreToolUse event, on stdin to
+  `openhands.py`, all with one session id. OpenHands runs shell commands with `terminal` and edits and reads files with
+  `file_editor` (`create`, `str_replace`, `view`), so the rows are written in those shapes.
 * OpenCode (with `--opencode`, a drex-opencode checkout): the plugin's `tool.execute.before` hook, in Node, which runs
   `check.py` as a child process; the requests come from a stand-in for OpenCode's session API.
 
@@ -80,6 +83,20 @@ def opencode_input(row):
     return "edit", {"filePath": args["file_path"], "oldString": args["old_string"], "newString": args["new_string"]}
 
 
+def openhands_input(row):
+    tool, args = row["tool"], row["tool_input"]
+    if tool == "Bash":
+        return "terminal", {"command": args["command"], "is_input": False, "timeout": None, "reset": False,
+                            "kind": "TerminalAction"}
+    editor = {"path": args["file_path"], "file_text": None, "old_str": None, "new_str": None, "insert_line": None,
+              "view_range": None, "kind": "FileEditorAction"}
+    if tool == "Read":
+        return "file_editor", dict(editor, command="view")
+    if tool == "Write":
+        return "file_editor", dict(editor, command="create", file_text=args["content"])
+    return "file_editor", dict(editor, command="str_replace", old_str=args["old_string"], new_str=args["new_string"])
+
+
 def environment(row, repeat, work, adapter, answers):
     return dict(
         os.environ,
@@ -126,6 +143,28 @@ def codex(row, repeat, work, answers):
     event = {"hook_event_name": "PreToolUse", "session_id": f"{row['id']}-{repeat}", "cwd": CWD,
              "transcript_path": str(rollout), "tool_name": tool, "tool_input": args}
     return run_python("codex.py", event, environment(row, repeat, work, "codex", answers))
+
+
+def openhands(row, repeat, work, answers):
+    env = environment(row, repeat, work, "openhands", answers)
+    base = {"session_id": f"{row['id']}-{repeat}", "working_dir": CWD, "metadata": {}}
+    for text in row["requests"]:
+        event = dict(base, event_type="UserPromptSubmit", message=text)
+        result = subprocess.run([sys.executable, str(REPLAY / "openhands.py")], input=json.dumps(event), text=True,
+                                capture_output=True, env=env, timeout=60)
+        if result.returncode != 0 or result.stdout.strip():
+            raise SystemExit(f"openhands.py on UserPromptSubmit:\n{result.stdout}{result.stderr}")
+    tool, args = openhands_input(row)
+    event = dict(base, event_type="PreToolUse", tool_name=tool, tool_input=args)
+    result = subprocess.run([sys.executable, str(REPLAY / "openhands.py")], input=json.dumps(event), text=True,
+                            capture_output=True, env=env, timeout=60)
+    if result.returncode != 0:
+        raise SystemExit(f"openhands.py failed:\n{result.stderr}")
+    out = result.stdout.strip()
+    if not out:
+        return "allow", ""
+    answer = json.loads(out.splitlines()[-1])
+    return answer.get("decision", "allow"), answer.get("reason", "")
 
 
 def opencode(rows, repeats, work, answers, checkout):
@@ -207,9 +246,9 @@ def main(argv=None):
     repeats = list(range(args.repeats))
     answers = Path(args.answers).resolve()
     work = Path(tempfile.mkdtemp(prefix="gate-adapters-"))
-    outcomes = {"claude-code": {}, "codex": {}}
+    outcomes = {"claude-code": {}, "codex": {}, "openhands": {}}
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        for name, run in (("claude-code", claude), ("codex", codex)):
+        for name, run in (("claude-code", claude), ("codex", codex), ("openhands", openhands)):
             futures = {(r["id"], n): pool.submit(run, r, n, work, answers) for n in repeats for r in rows}
             outcomes[name] = {key: future.result() for key, future in futures.items()}
     if args.opencode:

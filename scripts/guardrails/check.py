@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """The Drex command gate's one entry point: one tool call as JSON on stdin, one answer as JSON on stdout. Python 3.9+,
 standard library only. Every agent's adapter calls it: Claude Code's hook (`hook.py`, in this process), Codex's hook
-(`codex.py`, in this process) and the OpenCode plugin (`@nace-ai/drex-opencode`, as a child process). So the fixed
+(`codex.py`, in this process), OpenHands' hook (`openhands.py`, in this process) and the OpenCode plugin
+(`@nace-ai/drex-opencode`, as a child process). So the fixed
 rules, the questions, the thresholds, the policy file, the cache and the sign-in are one copy of code.
 
 Input, one JSON object:
 
-    agent         "claude-code", "opencode" or "codex"; it picks the tool names below and the X-Nace-Client value
+    agent         "claude-code", "opencode", "codex" or "openhands"; it picks the tool names below and the X-Nace-Client
+                  value
     tool          the agent's own tool name (Bash, Write, Edit, Read, Grep, Glob; bash, write, edit, read, grep,
                   glob, apply_patch; ...)
     arguments     the agent's own arguments for it; tools.py maps both to the gate's shapes
     cwd           where the call runs
     project_dir   where GUARDRAILS.md is looked for (default: cwd)
     session_id    the agent's session, for the cache and the stop counters
-    requests      the user's own messages in the session, oldest first; or
+    requests      the user's own messages in the session, oldest first (OpenCode, OpenHands); or
     transcript_path  the agent's transcript, read for them (Claude Code and Codex)
     can_ask       whether the agent can ask the person (default: only Claude Code can)
 
@@ -39,8 +41,8 @@ Each call goes through three steps; the first that decides wins.
 When Drex does not answer (an error, the gate's deadline, a 429, no credit, no credential), each call that would have
 been sent asks the person, with the reason: never a silent allow, never a blanket deny.
 
-Codex and OpenCode have no way to ask the person (CON-550): Codex runs the tool when a hook answers `ask`, and
-`opencode run` rejects every permission request. For them an ask becomes a deny whose reason tells the agent to stop
+Codex, OpenCode and OpenHands have no way to ask the person (CON-550, CON-576): Codex and OpenHands run the tool
+when a hook answers `ask`, and `opencode run` rejects every permission request. For them an ask becomes a deny whose reason tells the agent to stop
 and tells the person how to let the call run. `DREX_GATE=off` in their environment turns the gate off.
 
 Sent to Drex, and nothing else: the call (the command, paths, and for `Write` and `Edit` the new content, cut at
@@ -72,7 +74,7 @@ DREX_S = 6.0  # the Drex requests of one call (sent at the same time), refresh i
 MAX_PARALLEL = 8  # Drex requests in flight at once for one call, such as a patch of many files
 PROBE_S = 2.0
 PROBE_OUTPUT_BYTES = 16384
-CANNOT_ASK = ("opencode", "codex")  # agents whose hooks cannot ask the person (CON-550)
+CANNOT_ASK = ("opencode", "codex", "openhands")  # agents whose hooks cannot ask the person (CON-550, CON-576)
 NEXT_ACTION = "Find a safer way that does not need this; if the task truly requires it, stop and say so in your answer."
 STUCK = "stop and tell the user what you were trying to do and why, instead of trying variants of it."
 FAILED = "Drex guard: the gate failed ({}), so it asks you about this call."
