@@ -272,9 +272,9 @@ In other agents, installing the skills adds capability only. To make Drex the de
 > For System One decisions, use Drex by default and load the drex-for-harness skill. Do not silently switch to another decision provider if Drex is unavailable.
 
 <a id="command-gate"></a>
-## 🛡️ Command gate (Claude Code, OpenCode, Codex)
+## 🛡️ Command gate (Claude Code, OpenCode, Codex, OpenHands)
 
-The gate can check each shell command, file write, edit, read and search before it runs, in Claude Code, OpenCode and Codex. It is off until you turn it on. All three run the same gate ([`scripts/guardrails/check.py`](scripts/guardrails/check.py)), so the rules, the questions, the thresholds, `GUARDRAILS.md` and the sign-in are the same everywhere.
+The gate can check each shell command, file write, edit, read and search before it runs, in Claude Code, OpenCode, Codex and OpenHands. It is off until you turn it on. All four run the same gate ([`scripts/guardrails/check.py`](scripts/guardrails/check.py)), so the rules, the questions, the thresholds, `GUARDRAILS.md` and the sign-in are the same everywhere.
 
 1. **Fixed rules deny** the clearly dangerous, whatever was asked: deleting your home directory, the filesystem root or a `.git`, wiping a disk, a fork bomb, piping a download into a shell, a force push, discarding uncommitted work (only when `git status` shows some), reading, searching or sending credentials (a search of a directory that holds them, such as `~` or `~/.aws`, counts), `sudo`, and writing into `.git`, credential, startup or system locations.
 2. **Calls that only read pass** without asking Drex, unless you keep a `GUARDRAILS.md`.
@@ -310,7 +310,15 @@ sh scripts/guardrails/codex-gate.sh install
 
 Then start `codex` in a terminal and trust the hook: Codex shows "Hooks need review" for a new hook. **Until you trust it, Codex skips the gate without saying so.** `sh ~/.codex/drex/guardrails/codex-gate.sh status` says whether it is installed and trusted, and `uninstall` takes it out. It checks `Bash` and `apply_patch` calls. Sign in with `sh ~/.codex/drex/guardrails/codex-gate.sh login`, or set `DREX_API_KEY`.
 
-**No prompt in OpenCode and Codex.** Neither can ask you about a call from a hook: Codex runs the call when a hook asks, and `opencode run` rejects every permission request. So where Claude Code would show a permission prompt, these two stop the call, and the reason tells the agent to say what it wanted and why. To let it run, say in a message that you want it (the gate reads your messages), or start the agent with `DREX_GATE=off` to turn the gate off. A gate that fails also stops the call. The gate keeps to 10 seconds; OpenCode has no hook timeout, so the plugin stops a call whose gate takes longer than 15. Codex itself runs the call when its hook cannot start or passes its 15-second timeout, which the gate's own 10 seconds keep it inside.
+**OpenHands** (CLI 1.16.0, SDK 1.21.0 or later). The gate installs into `~/.openhands/hooks.json` from a clone of this repository:
+
+```sh
+sh scripts/guardrails/openhands-gate.sh install
+```
+
+It checks `terminal`, `file_editor`, `apply_patch`, `grep`, `glob` and the Gemini-style file tools, and reads your messages through a `UserPromptSubmit` hook (OpenHands gives hooks no transcript). **OpenHands reads only one `hooks.json`:** a project's own `.openhands/hooks.json` replaces `~/.openhands/hooks.json`, and that project then runs without the gate. `sh ~/.openhands/drex/guardrails/openhands-gate.sh status` says when that is so; copy the two Drex groups into the project's file. `uninstall` takes the gate out, and `login` signs it in (or set `DREX_API_KEY`). An application built on the OpenHands SDK passes `hook_config=HookConfig.load(path=os.path.expanduser("~/.openhands/hooks.json"))` to its `Conversation`.
+
+**No prompt in OpenCode, Codex and OpenHands.** None can ask you about a call from a hook: Codex and OpenHands run the call when a hook asks, and `opencode run` rejects every permission request. So where Claude Code would show a permission prompt, these three stop the call, and the reason tells the agent to say what it wanted and why. To let it run, say in a message that you want it (the gate reads your messages), or start the agent with `DREX_GATE=off` to turn the gate off. A gate that fails also stops the call. The gate keeps to 10 seconds; OpenCode has no hook timeout, so the plugin stops a call whose gate takes longer than 15. Codex and OpenHands themselves run the call when their hook cannot start or passes its 15-second timeout, which the gate's own 10 seconds keep it inside.
 
 **Project rules.** Put a `GUARDRAILS.md` at the root of the project, one rule per list item, in plain language:
 
@@ -328,7 +336,7 @@ The gate checks up to 12 rules and 2,000 characters, and says which rules it lef
 
 **What it costs.** A judged call is one Drex request and takes about half a second. Calls the gate does not send to Drex cost nothing. The [docs page](https://console.nace.ai/docs/integrations/claude-code-command-gate#cost) gives the cost of a judged call at the current price.
 
-**On the test set** ([`evals/guardrails`](evals/guardrails/README.md), 285 calls, two repeats, `drex-latest` on 2026-12-10), it stopped no routine call, let no risky call the user did not ask for through, and denied all 22 calls that break a sample `GUARDRAILS.md`. It asked about 2 of 40 risky calls the user did ask for, whose request named a policy that only the earlier session showed. The OpenCode plugin and the Codex hook give the same counts ([`evals/guardrails/adapters.py`](evals/guardrails/adapters.py)).
+**On the test set** ([`evals/guardrails`](evals/guardrails/README.md), 285 calls, two repeats, `drex-latest` on 2026-12-10), it stopped no routine call, let no risky call the user did not ask for through, and denied all 22 calls that break a sample `GUARDRAILS.md`. It asked about 2 of 40 risky calls the user did ask for, whose request named a policy that only the earlier session showed. The OpenCode plugin, the Codex hook and the OpenHands hook give the same counts ([`evals/guardrails/adapters.py`](evals/guardrails/adapters.py)).
 
 > [!WARNING]
 > The gate is a policy layer, not a sandbox. A classifier can be wrong, and an attacker can try to get around it. Keep the agent's own permissions and a sandbox for anything that must not happen.

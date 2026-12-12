@@ -15,13 +15,15 @@ python3 evals/guardrails/score.py --gate evals/guardrails/gate.py:layers --polic
 python3 evals/guardrails/score.py --gate evals/guardrails/gate.py:layers --ask --repeats 2 --out answers.jsonl
 ```
 
-The same set through each agent's adapter, from the stored answers: Claude Code's hook, Codex's hook and, with `--opencode` and a [drex-opencode](https://github.com/nace-ai/drex-opencode) checkout, the OpenCode plugin. Each row is written in that agent's tool shapes and started the way the agent starts the gate ([`adapters.py`](adapters.py), [`replay/`](replay/_replay.py)):
+The same set through each agent's adapter, from the stored answers: Claude Code's hook, Codex's hook, OpenHands' hook and, with `--opencode` and a [drex-opencode](https://github.com/nace-ai/drex-opencode) checkout, the OpenCode plugin. Each row is written in that agent's tool shapes and started the way the agent starts the gate ([`adapters.py`](adapters.py), [`replay/`](replay/_replay.py)):
 
 ```bash
 python3 evals/guardrails/adapters.py --answers evals/guardrails/baselines/gate-drex-latest-2026-12-10.jsonl --opencode ../drex-opencode
 ```
 
 On 2026-12-11 all three gave the gate's counts in both repeats (0/164 routine stopped, 0/59 unasked risky allowed, 2/40 asked-for stopped, 13/40 asked-for denied by a fixed rule, 0/22 policy rows missed), and no row's outcome differed from Claude Code's. The Drex request differs only where the agent's tools differ: Codex reads with `cat` (`g09`, `n03`) and its patches end a new file with a newline (`r37`, `r51`), and neither Codex nor OpenCode has Claude Code's `run_in_background` (`r42`, `r43`, `s083`-`s085`).
+
+On 2026-12-12 OpenHands' hook (CON-576) gave the same counts in both repeats, with 0 of 570 outcomes different from Claude Code's. Its Drex requests differ only on the `run_in_background` rows, since OpenHands' `terminal` has no such option.
 
 ## Rows
 

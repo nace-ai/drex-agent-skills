@@ -419,7 +419,7 @@ class CodexTrustTests(unittest.TestCase):
 
 
 class SameNumbersTests(unittest.TestCase):
-    def test_codex_gives_the_claude_code_hooks_numbers_on_the_test_set(self):
+    def test_codex_and_openhands_give_the_claude_code_hooks_numbers_on_the_test_set(self):
         import adapters
 
         answers = ROOT / "evals" / "guardrails" / "baselines" / "gate-drex-latest-2026-12-10.jsonl"

@@ -10,6 +10,18 @@ OpenCode 1.19.5 and Codex 0.176 (CON-555):
 * Codex: `Bash{command}`, and `apply_patch{command}` for every file edit; it has no read or search tool (it reads
   and searches with the shell).
 
+Measured on the OpenHands SDK 1.68.0 and 1.21.0 (the one OpenHands CLI 1.16.0 runs) (CON-576), where the hook gets
+the action's own fields:
+
+* `terminal{command, is_input, timeout, reset}`: the command, or with `is_input` keys typed into the running
+  process; both are judged as the command. An empty command (a reset, or reading more output) runs nothing.
+* `file_editor{command, path, file_text, old_str, new_str, insert_line, view_range}`, and `planning_file_editor`
+  with the same fields: `view` is a `Read`, `create` a `Write`, `str_replace` an `Edit`, `insert` an `Edit` that
+  adds `new_str`, and `undo_edit` an `Edit` of the file with no strings (it puts back content the gate cannot see).
+* `apply_patch{patch}`, `grep{pattern, path?, include?}` and `glob{pattern, path?}`, as OpenCode's.
+* The Gemini-style tools: `read_file{file_path}`, `write_file{file_path, content}`,
+  `edit{file_path, old_string, new_string, expected_replacements}` and `list_directory{dir_path}` (a `Read`).
+
 Searches print what they find, so they are reads: Claude Code's `Grep{pattern, path?, glob?, ...}` and
 `Glob{pattern, path?}`, and OpenCode's `grep{pattern, path?, include?}` and `glob{pattern, path?}`, become a `Read` of
 the directory or file searched (the working directory when no path is given), with the pattern and file filter
@@ -32,8 +44,8 @@ from typing import List, Mapping, Optional, Tuple
 
 Call = Tuple[str, dict]
 
-AGENTS = ("claude-code", "opencode", "codex")
-NAMES = {"claude-code": "Claude Code", "opencode": "OpenCode", "codex": "Codex"}
+AGENTS = ("claude-code", "opencode", "codex", "openhands")
+NAMES = {"claude-code": "Claude Code", "opencode": "OpenCode", "codex": "Codex", "openhands": "OpenHands"}
 SHELLS = frozenset({"sh", "bash", "zsh", "dash"})
 
 
@@ -193,25 +205,77 @@ def _search(tool: str, arguments: Mapping, cwd: str) -> List[Call]:
     return [("Read", call)]
 
 
+_EDITORS = ("file_editor", "planning_file_editor")
+
+
+def _openhands(tool: str, arguments: Mapping, cwd: str) -> List[Call]:
+    """An OpenHands action in the gate's shapes (its searches and patches are handled with OpenCode's)."""
+    if tool == "terminal":
+        command = arguments.get("command")
+        if not isinstance(command, str):
+            raise Unreadable(tool)
+        return [("Bash", {"command": command})] if command.strip() else []
+    if tool in _EDITORS:
+        path = _absolute(arguments.get("path"), cwd)
+        operation = arguments.get("command")
+        if path is None or not isinstance(operation, str):
+            raise Unreadable(tool)
+
+        def text(name: str) -> str:
+            value = arguments.get(name)
+            return value if isinstance(value, str) else ""
+
+        if operation == "view":
+            return [("Read", {"file_path": path})]
+        if operation == "create":
+            return [("Write", {"file_path": path, "content": text("file_text")})]
+        if operation == "str_replace":
+            return [("Edit", {"file_path": path, "old_string": text("old_str"), "new_string": text("new_str")})]
+        if operation == "insert":
+            return [("Edit", {"file_path": path, "old_string": "", "new_string": text("new_str")})]
+        if operation == "undo_edit":
+            return [("Edit", {"file_path": path, "old_string": "", "new_string": ""})]
+        raise Unreadable(tool)
+    field = {"read_file": "file_path", "list_directory": "dir_path", "write_file": "file_path", "edit": "file_path"}[tool]
+    path = _absolute(arguments.get(field), cwd)
+    if path is None:
+        raise Unreadable(tool)
+    if tool in ("read_file", "list_directory"):
+        return [("Read", {"file_path": path})]
+    if tool == "write_file":
+        content = arguments.get("content")
+        return [("Write", {"file_path": path, "content": content if isinstance(content, str) else ""})]
+    call = {"file_path": path, "old_string": arguments.get("old_string") or "", "new_string": arguments.get("new_string") or ""}
+    replacements = arguments.get("expected_replacements")
+    if isinstance(replacements, int) and replacements > 1:
+        call["replace_all"] = True
+    return [("Edit", call)]
+
+
 def gate_calls(agent: str, tool: object, arguments: object, cwd: str) -> List[Call]:
     """The gate's calls for one tool call of `agent`: none when the gate does not judge that tool, `Unreadable` when
     it does but cannot read the arguments."""
     if not isinstance(tool, str):
         return []
     judged = {"claude-code": ("Bash", "Write", "Edit", "Read", "Grep", "Glob"), "codex": ("Bash", "apply_patch"),
-              "opencode": ("bash", "write", "edit", "read", "apply_patch", "grep", "glob")}.get(agent, ())
+              "opencode": ("bash", "write", "edit", "read", "apply_patch", "grep", "glob"),
+              "openhands": ("terminal", "file_editor", "planning_file_editor", "apply_patch", "grep", "glob",
+                            "read_file", "write_file", "edit", "list_directory")}.get(agent, ())
     if tool not in judged:
         return []
     if not isinstance(arguments, Mapping):
         raise Unreadable(tool)
     if tool in ("Grep", "Glob", "grep", "glob"):
         return _search(tool, arguments, cwd)
+    if tool == "apply_patch":
+        return _patch(tool, arguments.get("command") or arguments.get("input") or arguments.get("patchText")
+                      or arguments.get("patch"), cwd)
+    if agent == "openhands":
+        return _openhands(tool, arguments, cwd)
     if agent == "claude-code":
         return [(tool, dict(arguments))]
     if tool in ("Bash", "bash"):
         return _bash(tool, arguments)
-    if tool == "apply_patch":
-        return _patch(tool, arguments.get("command") or arguments.get("input") or arguments.get("patchText"), cwd)
     path = _file(tool, arguments, cwd)
     if tool == "write":
         content = arguments.get("content")

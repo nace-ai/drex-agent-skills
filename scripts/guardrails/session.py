@@ -6,9 +6,12 @@ the state is a per-session JSON file in the plugin's data directory, read and wr
 * the answer cache (same call, same scripts, same policy, same requests: same answers);
 * the stop counters: after 3 stops in a row or 20 in a session the reason tells the agent to stop and report
   (Intern's limits, after Claude Code's auto mode);
-* whether the person has been told to sign in, or warned about a long policy file.
+* whether the person has been told to sign in, or warned about a long policy file;
+* for OpenHands only, the user's own messages (`record_request`): its hooks get no transcript, so its
+  UserPromptSubmit hook hands each message over as it is sent (CON-576). The last 20, each cut at 4,000 characters,
+  removed with the rest of the file after a week untouched.
 
-It holds Drex's answers by a hash of what was asked, never the call or the user's words.
+It holds Drex's answers by a hash of what was asked, never the call; and the user's words only as said above.
 """
 
 from __future__ import annotations
@@ -214,3 +217,18 @@ def codex_requests(transcript_path: Optional[str]) -> List[str]:
             if text:
                 found.append(text)
     return bounded(found)
+
+
+def record_request(session_id: str, text: object, base: Optional[Path] = None) -> None:
+    """Keep a message the user sent in an OpenHands session (its UserPromptSubmit hook), for `stored_requests`."""
+    if not isinstance(text, str) or not text.strip():
+        return
+    with Session(session_id, base).held() as state:
+        kept = state.get("requests")
+        state["requests"] = bounded((kept if isinstance(kept, list) else []) + [text.strip()])
+
+
+def stored_requests(session_id: str, base: Optional[Path] = None) -> List[str]:
+    """The messages `record_request` kept for this session, oldest first."""
+    kept = (read_json(Session(session_id, base).path) or {}).get("requests")
+    return [t for t in kept if isinstance(t, str)] if isinstance(kept, list) else []
