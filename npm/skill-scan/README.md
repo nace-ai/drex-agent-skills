@@ -20,9 +20,10 @@ The scan does not start an MCP server. Get its `tools/list` result from a server
 
 It runs on macOS and Linux, and needs Python 3.9 or later and a Drex credential: `DREX_API_KEY`, or the sign-in of the
 [drex plugin](https://github.com/nace-ai/drex-agent-skills)'s `/drex:guard-login`. Sent to Drex: the skill's name,
-its SKILL.md (cut to its head and tail), the names of its other files and their lines that name an address, a
-download, an encoding, a process or network call, or a credential path; or each MCP tool's server, name,
-description and arguments.
+its SKILL.md (for a long one, its head and tail and the lines of note from the middle), the names of its other
+files and their lines of note; or each MCP tool's server, name, description and arguments. A line of note names an
+address, a download, an encoding, a process or network call, or a credential path, or holds an invisible character
+or wording that overrides the agent's instructions.
 
 This is the plugin's scanner (`scripts/guardrails/skill_scan.py`), packaged. Inside Claude Code, the plugin also
 offers `/drex:skill-scan` and, with its `skill_scan` setting on, checks each shell command a skill runs as it loads.

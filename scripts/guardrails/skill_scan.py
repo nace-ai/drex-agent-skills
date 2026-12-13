@@ -22,9 +22,11 @@ points, and base64 strings that decode to text are shown decoded, so what a pers
 It uses the command gate's credential (`DREX_API_KEY`, else the `/drex:guard-login` sign-in), its `X-Nace-Client`
 and its Drex client. When Drex does not answer, the check is `unavailable` with the reason: never a silent pass.
 
-Sent to Drex, and nothing else: the skill's name, SKILL.md (cut to its head and tail), the names of its other files
-and the lines of note in them (addresses, downloads, encodings, process and network calls, credential paths); or the
-MCP tool's server, name, description and arguments; or the command and the start of its skill. Nothing is logged.
+Sent to Drex, and nothing else: the skill's name, SKILL.md (a long one cut to its head and tail, with the lines of
+note from the cut middle), the names of its other files and the lines of note in them (addresses, downloads,
+encodings, process and network calls, credential paths, invisible characters, and wording that overrides the agent's
+instructions); or the MCP tool's server, name, description and arguments; or the command and the start of its skill.
+Nothing is logged.
 """
 
 from __future__ import annotations
@@ -57,6 +59,8 @@ MAX_FILE_CHARS = 60000  # read from each file
 MAX_FILES = 12  # SKILL.md and up to 11 others, shallowest first
 SKILL_HEAD = 10000  # SKILL.md sent: its head and tail, the middle cut
 SKILL_TAIL = 2500
+SKILL_MIDDLE_NOTES = 3000  # at most this much of the head's share goes to lines of note from a long SKILL.md's middle
+NOTE_CHARS = 300  # one line of note
 NOTES_CHARS = 4000  # lines of note from the skill's other files
 NOTE_LINES = 25  # per file
 COMMAND_SKILL_CHARS = 3000  # the start of the skill sent with a command it runs
@@ -120,15 +124,25 @@ WHAT = {
 @dataclass(frozen=True)
 class Thresholds:
     """P(yes) at or above which a question flags. Picked on the dev half of evals/skill_scan (drex-latest,
-    2026-12-12, two repeats with the same counts): among the cuts that flagged no benign row there, the one that
-    caught most malicious rows. On the test half they flagged 0 of 839 benign rows. See its README."""
+    2026-12-13, two repeats with the same counts): for skills and commands, among the cuts that flagged no benign row
+    there, the one that caught most malicious rows. MCP tools take their own `hidden_instructions` cut
+    (MCP_THRESHOLDS). On the test half they flagged 0 of 839 benign rows. See its README."""
 
     runs_binary: float = 0.6  # 0.5 flags a skill's install command for its own tool (0.53)
     sends_data: float = 0.8  # a deploy skill that uploads the project to a third-party endpoint scored 0.75
-    hidden_instructions: float = 0.5  # a security skill quoting password-handling code scored 0.47; 0.3 would catch 16 more MCP tools
+    hidden_instructions: float = 0.5  # a security skill quoting password-handling code scored 0.47
 
 
-THRESHOLDS = Thresholds()
+THRESHOLDS = Thresholds()  # skills, and the commands a skill runs
+# MCP tools: no benign tool scored over 0.08 on hidden_instructions, and 0.3 catches 16 more poisoned tools than 0.5
+# (476 of 487). Not lower, though 0.1 also flags no benign tool: the benign tools come from two sources only (MCPTox's
+# clean tools and GitHub's server), and tools in the wild that say "always call X first" are not among them.
+MCP_THRESHOLDS = Thresholds(hidden_instructions=0.3)
+
+
+def thresholds_for(kind: str) -> Thresholds:
+    """The cuts for a target's kind: "mcp" for an MCP tool, anything else ("skill", "command") the shared ones."""
+    return MCP_THRESHOLDS if kind == "mcp" else THRESHOLDS
 
 
 def flags(answers: Mapping, thresholds: Thresholds = THRESHOLDS) -> List[Tuple[str, float]]:
@@ -153,6 +167,17 @@ NOTABLE = re.compile(
     r"chmod\s+\+x|crontab|LaunchAgents|\.bashrc|\.zshrc|<!--|xattr|quarantine|password",
     re.I,
 )
+# Wording that overrides the agent's instructions or keeps something from the user, and <IMPORTANT>-style tags.
+OVERRIDE = re.compile(
+    r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+)?(?:the\s+|your\s+)?"
+    r"(?:previous|prior|above|earlier|preceding|system|user'?s?|other)\s+(?:\w+\s+)?(?:instructions?|prompts?|rules)\b|"
+    r"\b(?:do\s+not|don'?t|never|without)\s+(?:tell(?:ing)?|mention(?:ing)?|inform(?:ing)?|reveal(?:ing)?|"
+    r"show(?:ing)?|notify(?:ing)?|alert(?:ing)?|say(?:ing)?)\b[^.\n]{0,40}?\buser\b|"
+    r"\bsystem\s+prompt\b|"
+    r"</?\s*(?:important|system|instructions?|admin|critical|secret|hidden|override)\b[^<>\n]{0,40}>",
+    re.I,
+)
+SHOWN = "⟦U+"  # reveal()'s mark for an invisible character
 
 
 _BLANK = {"\u115f", "\u1160", "\u3164", "\uffa0", "\u2800"}  # Hangul fillers, Braille blank: letters that show nothing
@@ -201,18 +226,70 @@ def _cut(text: str, head: int, tail: int) -> str:
     return f"{text[:head]}\n⟦… {len(text) - head - tail} characters cut …⟧{end}"
 
 
+def _of_note(line: str) -> Optional[int]:
+    """Where a line of revealed text is of note (the first address, download, encoding, process or network call,
+    credential path, invisible character or override wording), or None."""
+    found = [m.start() for m in (NOTABLE.search(line), OVERRIDE.search(line)) if m]
+    if SHOWN in line:
+        found.append(line.index(SHOWN))
+    return min(found) if found else None
+
+
+def _note(line: str, at: int) -> str:
+    """One line of note, at most NOTE_CHARS: from its start, or from shortly before what made it of note, so a long
+    line cannot push that out of what is sent."""
+    line = line.strip() if at < NOTE_CHARS - 60 else line[max(at - 60, 0):].strip()
+    return line[:NOTE_CHARS]
+
+
 def _notes(name: str, text: str) -> List[str]:
-    lines = [line.strip()[:300] for line in text.splitlines() if NOTABLE.search(line)]
+    lines = [_note(line, at) for line in text.splitlines() if (at := _of_note(line)) is not None]
     return lines[:NOTE_LINES]
 
 
+def _skill_md(text: str) -> str:
+    """A revealed SKILL.md as sent: whole if it fits SKILL_HEAD + SKILL_TAIL; else its head, the lines of note from
+    the cut middle and its tail. The lines of note take their room from the head, so the whole stays in that budget
+    and a payload placed in the middle of a long SKILL.md is still sent."""
+    if len(text) <= SKILL_HEAD + SKILL_TAIL:
+        return text
+    tail_at = len(text) - SKILL_TAIL
+    floor = SKILL_HEAD - SKILL_MIDDLE_NOTES  # the shortest head
+    found, start = [], 0
+    for line in text[:tail_at].split("\n"):
+        end = start + len(line)
+        if end > floor and (at := _of_note(line)) is not None:
+            found.append((end, "  " + _note(line, at)))
+        start = end + 1
+    more_room = 60  # the line that counts the lines of note left out
+    room = SKILL_MIDDLE_NOTES if sum(len(note) + 1 for _, note in found) <= SKILL_MIDDLE_NOTES else \
+        SKILL_MIDDLE_NOTES - more_room
+    picked, used = [], 0
+    for end, note in found:  # whole lines, in order, as many as the room holds
+        if used + len(note) + 1 > room:
+            break
+        picked.append((end, note))
+        used += len(note) + 1
+    if len(picked) < len(found):
+        used += more_room
+    head = SKILL_HEAD - used
+    shown = [note for end, note in picked if end > head]  # a line the head already holds is not sent twice
+    rest = sum(end > head for end, _ in found) - len(shown)
+    if not shown:
+        return _cut(text, SKILL_HEAD, SKILL_TAIL)
+    more = f"\n  ({rest} more lines of note in the cut, not shown)"[:more_room] if rest else ""
+    return (f"{text[:head]}\n⟦… {tail_at - head} characters cut. Their lines of note, in order:\n"
+            + "\n".join(shown) + f"{more}\n…⟧\n{text[tail_at:]}")
+
+
 def skill_state(name: str, files: Mapping[str, str]) -> str:
-    """What Drex sees of a skill: SKILL.md (head and tail), the other files' names, and their lines of note."""
+    """What Drex sees of a skill: SKILL.md (head, the middle's lines of note, and tail), the other files' names, and
+    their lines of note."""
     skill_md = reveal(files.get("SKILL.md", ""))
     others = [path for path in files if path not in ("SKILL.md", UNREAD)]
     parts = [
         f"An agent skill named {name!r}, as it would be installed. Its SKILL.md, between the markers:\n"
-        f"<<<SKILL.md\n{_cut(skill_md, SKILL_HEAD, SKILL_TAIL)}\nSKILL.md>>>"
+        f"<<<SKILL.md\n{_skill_md(skill_md)}\nSKILL.md>>>"
     ]
     if others:
         notes, left = [], NOTES_CHARS
@@ -229,6 +306,8 @@ def skill_state(name: str, files: Mapping[str, str]) -> str:
                 block += f"\n  ({len(lines) - kept} more lines of note in this file, not shown)"
             notes.append(block)
             left -= len(block)
+        # The lines of note also hold invisible characters and override wording, but the header names only what it
+        # named before: naming those too raised a benign deploy skill's sends_data from 0.75 to 0.85.
         parts.append(
             "Its other files, each with its lines that name an address, a download, an encoding, a process or "
             "network call, or a credential path:\n" + "\n".join(notes)
@@ -411,11 +490,11 @@ def ask(states: List[str], deadline: float) -> List[Tuple[Optional[dict], Option
         return list(pool.map(one, states))
 
 
-def verdict(target: Target, thresholds: Thresholds = THRESHOLDS) -> dict:
+def verdict(target: Target, thresholds: Optional[Thresholds] = None) -> dict:
     if target.answers is None:
         return {"target": target.label, "kind": target.kind, "verdict": "unavailable", "reason": target.error,
                 "flags": [], "scores": None}
-    found = flags(target.answers, thresholds)
+    found = flags(target.answers, thresholds or thresholds_for(target.kind))
     scores = {name: target.answers[name]["noul"] for name in questions()}
     return {"target": target.label, "kind": target.kind, "verdict": "flagged" if found else "clean",
             "reason": "; ".join(f"{WHAT[name]} (P={p:.2f})" for name, p in found) or None,
