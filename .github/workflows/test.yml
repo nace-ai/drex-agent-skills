@@ -51,7 +51,7 @@ jobs:
           import json
           from pathlib import Path
 
-          roots = (Path(".claude-plugin"), Path("evals"))
+          roots = (Path(".claude-plugin"), Path(".cursor-plugin"), Path("evals"))
           files = [path for root in roots for path in root.rglob("*.json")]
           if not files:
               raise SystemExit("no JSON files found")

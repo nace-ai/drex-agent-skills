@@ -1,0 +1,39 @@
+{
+  "name": "drex",
+  "displayName": "Drex",
+  "version": "0.14.2",
+  "description": "Teach your agent to design and call Drex decisions (typed yes/no, choice and score questions with calibrated probabilities) for routing, classification, ranking, guardrails and verification, and to scan a repository for the places Drex fits.",
+  "author": {
+    "name": "Nace AI"
+  },
+  "homepage": "https://console.nace.ai/docs/integrations/drex-skills",
+  "repository": "https://github.com/nace-ai/drex-agent-skills",
+  "license": "MIT",
+  "logo": "assets/icon.png",
+  "keywords": [
+    "drex",
+    "nace",
+    "decision-model",
+    "classification",
+    "routing",
+    "guardrails",
+    "llm-judge",
+    "agent-skills"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "ai",
+    "classification",
+    "evaluation",
+    "skills"
+  ],
+  "skills": [
+    "./skills/drex-for-harness/",
+    "./skills/drexify/"
+  ],
+  "commands": [],
+  "hooks": {
+    "version": 1,
+    "hooks": {}
+  }
+}
