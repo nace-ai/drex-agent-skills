@@ -1,0 +1,65 @@
+name: Claude directory branch
+
+# The Claude plugin directory tracks the claude-directory branch, which holds only the Claude Code plugin
+# (tools/claude_directory.py says what goes in and why). Each push to main rebuilds it; a commit is added only when
+# the tree changed, and its message names the main commit it was built from.
+
+"on":
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-directory
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Test the tree
+        run: python -m unittest tests.test_claude_directory -v
+
+      - name: Build the tree into the branch
+        env:
+          OUT: ${{ runner.temp }}/claude-directory
+        run: |
+          if git ls-remote --exit-code --heads origin claude-directory >/dev/null; then
+            git worktree add "$OUT" origin/claude-directory
+          else
+            git worktree add --detach "$OUT"
+            git -C "$OUT" checkout --orphan claude-directory
+          fi
+          git -C "$OUT" rm -rqf --ignore-unmatch .
+          python tools/claude_directory.py build "$OUT"
+
+      - name: Commit and push when the tree changed
+        env:
+          OUT: ${{ runner.temp }}/claude-directory
+        run: |
+          cd "$OUT"
+          git add -A
+          if git diff --cached --quiet && git rev-parse -q --verify HEAD >/dev/null; then
+            echo "The tree is unchanged."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Build from ${GITHUB_SHA::7}" -m "https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
+          git push origin HEAD:refs/heads/claude-directory
