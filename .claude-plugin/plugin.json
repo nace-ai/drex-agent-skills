@@ -1,0 +1,38 @@
+{
+  "name": "drex",
+  "version": "0.14.2",
+  "description": "Integrate Drex with coding agents, with an install-time option to make Drex the default decision model.",
+  "author": {
+    "name": "Nace AI",
+    "url": "https://www.nace.ai"
+  },
+  "homepage": "https://drex.nace.ai/docs",
+  "repository": "https://github.com/nace-ai/drex-agent-skills",
+  "license": "MIT",
+  "userConfig": {
+    "make_default": {
+      "type": "boolean",
+      "title": "Make Drex the default System One model",
+      "description": "Use Drex instead of other decision-model skills for System One judgments. Leaves your chat model unchanged. When off, add Drex capability without changing provider preferences.",
+      "default": false
+    },
+    "gate": {
+      "type": "boolean",
+      "title": "Drex command gate",
+      "description": "Check Bash, Write, Edit, Read, Grep and Glob calls before they run: fixed rules deny the clearly dangerous, and Drex asks you about risky calls you did not ask for and denies calls that break your GUARDRAILS.md. Needs DREX_API_KEY or /drex:guard-login. Sends the call, your messages and the scripts it runs to Drex.",
+      "default": false
+    },
+    "done_gate": {
+      "type": "boolean",
+      "title": "Drex done-gate",
+      "description": "When the agent stops, ask Drex whether your request is done in the turn's changes and tool calls, and make the agent continue when something is missing (at most twice in a row; never makes it stop). Needs DREX_API_KEY or /drex:guard-login. Sends your latest messages, the turn's file changes and tool calls with the end of their output, and the agent's final message to Drex.",
+      "default": false
+    },
+    "skill_scan": {
+      "type": "boolean",
+      "title": "Drex skill scan",
+      "description": "Before a skill or command runs a shell command as it loads (its !`command` lines), ask Drex whether the command downloads and runs a program, sends data off the machine, or comes with hidden instructions, and stop it if so. When Drex cannot check, the command does not run. Needs DREX_API_KEY or /drex:guard-login. Sends the command, the skill's name and the start of its SKILL.md to Drex. To check a skill or MCP server before you install it, use /drex:skill-scan.",
+      "default": false
+    }
+  }
+}
