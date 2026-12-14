@@ -55,6 +55,14 @@ Run your agent from that terminal so it inherits the key. After installing, ask 
 > [!NOTE]
 > These steps were tested end to end for Claude Code (the plugin) and Cursor (personal skills). The other sections follow each agent's documented skill installer and were not run as part of this repository's release checks.
 
+**Any agent, one command.** The [skills](https://skills.sh) CLI installs both skills for the agents it finds on your machine:
+
+```bash
+npx skills add nace-ai/drex-agent-skills
+```
+
+It copies each skill's folder, so the helper script stays behind, and the agent writes its own small client instead. To get the helper, or the Claude Code plugin's settings and gates, use your agent's own installer below.
+
 ### Claude Code
 
 Use the [native plugin installer](https://code.claude.com/docs/en/plugins/install) to make Drex the default System One model. One command adds this repository's marketplace and installs the plugin. Run `/login` first if Claude Code says `Not logged in · Please run /login`.

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -138,6 +139,26 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(manifest["version"], "0.14.2")
         self.assertEqual(manifest["repository"], "https://github.com/nace-ai/drex-agent-skills")
 
+    def test_cursor_manifest_ships_the_skills_and_nothing_claude_only(self):
+        cursor = json.loads((ROOT / ".cursor-plugin/plugin.json").read_text())
+        claude = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+        for key in ("name", "version", "repository", "license"):
+            self.assertEqual(cursor[key], claude[key], key)
+        self.assertEqual(cursor["skills"], ["./skills/drex-for-harness/", "./skills/drexify/"])
+        for path in cursor["skills"]:
+            self.assertTrue((ROOT / path / "SKILL.md").is_file(), path)
+        # Cursor discovers hooks/hooks.json and commands/ by default and expands ${CLAUDE_PLUGIN_ROOT}; the gates
+        # read Claude-only settings, so the manifest names empty sets to replace that discovery (CON-542).
+        self.assertEqual(cursor["hooks"], {"version": 1, "hooks": {}})
+        self.assertEqual(cursor["commands"], [])
+        self.assertNotIn("mcpServers", cursor)
+        logo = ROOT / cursor["logo"]
+        self.assertTrue(logo.is_file())
+        width, height = struct.unpack(">II", logo.read_bytes()[16:24])  # PNG IHDR
+        self.assertEqual(width, height)  # the Claude directory needs a square 512-2048 px PNG at assets/icon.png
+        self.assertGreaterEqual(width, 512)
+        self.assertEqual(cursor["logo"], "assets/icon.png")
+
     def test_github_urls_use_plural_repo(self):
         readme = (ROOT / "README.md").read_text()
         plugin = (ROOT / ".claude-plugin/plugin.json").read_text()
@@ -253,7 +274,9 @@ class PluginTests(unittest.TestCase):
         self.assertIn('ln -s "$HOME/drex-agent-skills/skills/drexify" "${DSH_HOME:-$HOME/.dsh}/skills/drexify"', readme)
         self.assertNotIn('cp "$HOME/drex-agent-skills', readme)
         self.assertNotIn("## Roo Code", readme)
-        self.assertNotIn("npx skills add", readme)
+        # skills.sh ranks skills by installs through this one command (CON-542); no flags, so it takes both skills.
+        self.assertEqual(re.findall(r"npx skills add[^\n`]*", readme), ["npx skills add nace-ai/drex-agent-skills"])
+        self.assertLess(readme.index("npx skills add"), readme.index("### Claude Code\n"))
         self.assertRegex(readme, r"(?m)^## (?:\S+ )?Install Drex for your agent$")
         self.assertIn("### Other harness\n", readme)
         self.assertNotIn("## Restart your agent\n", readme)

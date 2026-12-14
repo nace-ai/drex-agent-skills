@@ -52,6 +52,7 @@ Measured on this release, on an Apple silicon laptop:
 
 ```bash
 python3 -m unittest discover -s tests -v
+cursor-agent -p --plugin-dir . "List the skills and hooks loaded from the drex plugin"
 DREX_TEST_CLAUDE=1 python3 -m unittest tests.test_claude_install -v
 claude plugin validate .
 python3 evals/drexify/recall.py --cache /tmp/drexify-oss
@@ -83,6 +84,8 @@ Layout:
 | `scripts/done-hook.sh`, `scripts/guardrails/done.py`, `done_hook.py` | The done-gate: a Stop hook, off unless `done_gate` is on. `done.py` reads the stop from the transcript and holds the questions and thresholds, and `done_hook.py` decides |
 | `scripts/skill-hook.sh`, `scripts/guardrails/skill_scan.py`, `skill_hook.py`, `npm/skill-scan/` | The skill scan. `skill_scan.py` holds the three questions and thresholds and is the install-time check behind `commands/skill-scan.md` and the `@nace-ai/drex-skill-scan` npx wrapper; `skill_hook.py` is the `PreSkillShellCommand` hook, off unless `skill_scan` is on |
 | `.claude-plugin/` | The Claude Code plugin and marketplace manifests |
+| `.cursor-plugin/plugin.json` | The Cursor plugin: the two skills only. It names an empty hooks object and command list, because Cursor otherwise loads `hooks/hooks.json` and `commands/` and runs the Claude-only hooks. Keep its `name`, `version` and `license` equal to the Claude manifest's |
+| `assets/icon.png` | The listing icon for the Claude plugin directory (square PNG, 512 px; the directory keeps the first one it sees) and the Cursor plugin |
 | `evals/drexify/` | The recall eval and its answer key |
 | `evals/guardrails/` | The guardrails test set, its runner and stored Drex answers |
 | `evals/done_gate/` | The done-gate's stop extractor and runner |
