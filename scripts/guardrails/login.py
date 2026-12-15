@@ -7,7 +7,8 @@
     python3 login.py logout     revoke the sign-in on the console and forget it here
 
 The sign-in creates a Drex account on first use, with its signup credit. Tokens are kept in
-~/.config/drex/guard-sign-in.json, readable by you only. `DREX_API_KEY`, when set, is used instead.
+~/.config/drex/guard-sign-in.json, readable by you only. An API key, when set, is used instead: the Claude Code plugin's
+`api_key` setting, then `DREX_API_KEY`.
 """
 
 from __future__ import annotations
@@ -98,6 +99,8 @@ def _finish(path: Path, pending: dict, state: str) -> str:
 
 
 def status(store: Store) -> str:
+    if os.environ.get("CLAUDE_PLUGIN_OPTION_API_KEY", "").strip():
+        return "The gate uses the plugin's API key setting."
     if os.environ.get("DREX_API_KEY", "").strip():
         return "The gate uses DREX_API_KEY from the environment."
     saved = store.read()
@@ -109,6 +112,11 @@ def status(store: Store) -> str:
         return "A sign-in is waiting for approval in the browser."
     if state in ("declined", "expired", "failed"):
         return f"The last sign-in {state}. Run {command()} to start again."
+    if os.environ.get("CLAUDE_PLUGIN_ROOT"):
+        # Claude Code exports the plugin's settings to its hooks, not to this command, so a key saved there is not
+        # seen here; the hooks still use it.
+        return (f"The gate is not signed in here. Run {command()}, or set DREX_API_KEY. A key saved in the plugin's API "
+                "key setting (/plugin configure drex) is not visible to this command, but the hooks use it.")
     return f"The gate is not signed in. Run {command()}, or set DREX_API_KEY."
 
 

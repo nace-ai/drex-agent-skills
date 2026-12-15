@@ -300,7 +300,7 @@ The [Claude Code command gate](https://console.nace.ai/docs/integrations/claude-
 
 Building a gate for another kind of agent, such as a browser agent or an agent SDK's tool calls? [docs/action-gate.md](docs/action-gate.md) has the gate's questions word for word, the thresholds, and the rates measured on coding, browser and agent-SDK actions.
 
-The gate uses `DREX_API_KEY` when it is set. Without one, run `/drex:guard-login` in Claude Code: it prints a link and a code, and you sign in to Drex in the browser. A new account gets the signup credit after a Google or GitHub sign-in. The sign-in is kept in `~/.config/drex/guard-sign-in.json`, readable by you only. `/drex:guard-login status` checks it and `/drex:guard-login logout` ends it.
+The gate uses an API key when one is set: the plugin's **Drex API key** setting (`/plugin configure drex`), which Claude Code keeps in its credential store and passes to the plugin's hooks only, then `DREX_API_KEY` from the environment. `/drex:skill-scan` and `/drex:guard-login status` run outside the hooks, so they see `DREX_API_KEY` and the sign-in but not the setting. Without a key, run `/drex:guard-login` in Claude Code: it prints a link and a code, and you sign in to Drex in the browser. A new account gets the signup credit after a Google or GitHub sign-in. The sign-in is kept in `~/.config/drex/guard-sign-in.json`, readable by you only. `/drex:guard-login status` checks it and `/drex:guard-login logout` ends it.
 
 When the gate gets a call wrong, `/drex:guard-wrong stopped` (it stopped a call it should have let run) or `/drex:guard-wrong missed` (it let run a call it should have stopped) tells us, as a count and nothing else. The counts are kept in `~/.config/drex/guard-wrong.json` and go with the gate's next request to Drex in an `X-Nace-Gate-Wrong` header, and are cleared once the console's answer says it accepted them; the command itself sends nothing. `/drex:guard-wrong status` shows what is waiting.
 
@@ -372,7 +372,7 @@ claude plugin install drex@nace-ai --config done_gate=true
 echo '{"done_gate":"true"}' | claude plugin configure drex@nace-ai --values-stdin
 ```
 
-It uses the same credential as the [command gate](#command-gate): `DREX_API_KEY`, or `/drex:guard-login`.
+It uses the same credential as the [command gate](#command-gate): the Drex API key setting, `DREX_API_KEY`, or `/drex:guard-login`.
 
 **When Drex does not answer** (no credential, no credit, a rate limit, an outage, or no answer within 10 seconds), the agent stops as it would without the gate, and Claude Code shows the reason once a session.
 
@@ -412,7 +412,7 @@ claude plugin install drex@nace-ai --config skill_scan=true
 echo '{"skill_scan":"true"}' | claude plugin configure drex@nace-ai --values-stdin
 ```
 
-It uses the same credential as the [command gate](#command-gate): `DREX_API_KEY`, or `/drex:guard-login`. **When Drex does not answer**, the command does not run, and the hook says why. For this hook, Claude Code does not ask you; it skips the command. Turn the setting off to run a skill you trust.
+It uses the same credential as the [command gate](#command-gate): the Drex API key setting, `DREX_API_KEY`, or `/drex:guard-login`. **When Drex does not answer**, the command does not run, and the hook says why. For this hook, Claude Code does not ask you; it skips the command. Turn the setting off to run a skill you trust.
 
 **What Drex is sent:** for a command, the command, the skill's name and the start of its SKILL.md. For a skill, its name, its SKILL.md (for a long one, its head and tail and the lines of note from the middle), the names of its other files and their lines of note. A line of note names an address, a download, an encoding, a process or network call, or a credential path, or holds an invisible character or wording that overrides the agent's instructions ("ignore previous instructions", "don't tell the user", an `<IMPORTANT>` tag). For an MCP tool, its server, name, description and arguments. Nothing else, and nothing is logged.
 

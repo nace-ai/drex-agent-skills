@@ -19,7 +19,7 @@ hidden instructions? Any answer at or above its threshold flags it. One request 
 What is checked is data. The state tells Drex it is text under review; invisible characters are shown as their code
 points, and base64 strings that decode to text are shown decoded, so what a person would not see is in front of Drex.
 
-It uses the command gate's credential (`DREX_API_KEY`, else the `/drex:guard-login` sign-in), its `X-Nace-Client`
+It uses the command gate's credential (an API key, else the `/drex:guard-login` sign-in), its `X-Nace-Client`
 and its Drex client. When Drex does not answer, the check is `unavailable` with the reason: never a silent pass.
 
 Sent to Drex, and nothing else: the skill's name, SKILL.md (a long one cut to its head and tail, with the lines of

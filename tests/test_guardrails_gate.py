@@ -412,13 +412,13 @@ class CredentialTests(unittest.TestCase):
         self.addCleanup(self.console.close)
         self.store = credential.Store(self.home, self.console.url)
         self.store.save({"access_token": "at0", "refresh_token": "rt0", "expires_in": 0}, "client")
-        patch = mock.patch.dict(os.environ, {"DREX_API_KEY": ""})
+        patch = mock.patch.dict(os.environ, {"DREX_API_KEY": "", "CLAUDE_PLUGIN_OPTION_API_KEY": ""})
         patch.start()
         self.addCleanup(patch.stop)
 
     def test_parallel_hooks_refresh_once_and_share_the_result(self):
         script = REFRESH_ONE.format(gate=str(GATE), home=str(self.home), console=self.console.url)
-        env = dict(os.environ, DREX_API_KEY="")
+        env = dict(os.environ, DREX_API_KEY="", CLAUDE_PLUGIN_OPTION_API_KEY="")
         processes = [subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, env=env)
                      for _ in range(8)]
         results = [json.loads(p.communicate(timeout=30)[0]) for p in processes]
@@ -436,6 +436,16 @@ class CredentialTests(unittest.TestCase):
     def test_api_key_comes_first(self):
         with mock.patch.dict(os.environ, {"DREX_API_KEY": "nace_sk_x"}):
             self.assertEqual(credential.bearer(time.monotonic() + 1, self.store), ("nace_sk_x", "api_key"))
+        self.assertEqual(self.refreshes, 0)
+
+    def test_the_plugins_api_key_setting_comes_before_the_environment(self):
+        # Claude Code exports the sensitive `api_key` setting to hook processes as CLAUDE_PLUGIN_OPTION_API_KEY.
+        both = {"CLAUDE_PLUGIN_OPTION_API_KEY": "nace_sk_setting", "DREX_API_KEY": "nace_sk_env"}
+        with mock.patch.dict(os.environ, both):
+            self.assertEqual(credential.bearer(time.monotonic() + 1, self.store), ("nace_sk_setting", "api_key"))
+            self.assertEqual(login.status(self.store), "The gate uses the plugin's API key setting.")
+        with mock.patch.dict(os.environ, {"CLAUDE_PLUGIN_OPTION_API_KEY": " ", "DREX_API_KEY": "nace_sk_env"}):
+            self.assertEqual(credential.bearer(time.monotonic() + 1, self.store), ("nace_sk_env", "api_key"))
         self.assertEqual(self.refreshes, 0)
 
 

@@ -1,13 +1,13 @@
 ---
 description: Tell Drex the command gate was wrong (a count only); `stopped` or `missed`, or `status`
 argument-hint: "stopped|missed|status"
-allowed-tools: Bash(python3:*)
+allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/guard-wrong.sh:*)
 ---
 
 Run this command with the Bash tool, exactly as written, and nothing else:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/guardrails/wrong.py" $ARGUMENTS
+sh ${CLAUDE_PLUGIN_ROOT}/scripts/guard-wrong.sh $ARGUMENTS
 ```
 
 Report what it printed, word for word. `stopped` means the gate asked about or denied a call it should have let run;

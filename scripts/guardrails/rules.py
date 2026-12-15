@@ -515,7 +515,8 @@ def _runs_stdin(command: Command) -> bool:
 
 
 def _runs_download(command: Command) -> bool:
-    """`bash <(curl ...)`, `sh -c "$(curl ...)"`, `eval "$(wget ...)"`, `source <(curl ...)`."""
+    """A shell, `eval`, `source` or an interpreter given a downloader's output to run, through a process or command
+    substitution."""
     if not (command.name in SHELLS or command.name in ("eval", "source", ".") or INTERPRETER.match(command.name)):
         return False
     return any(

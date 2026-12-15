@@ -1,4 +1,5 @@
-"""The gate's Drex credential: `DREX_API_KEY` when it is set, else the tokens of a device sign-in.
+"""The gate's Drex credential: an API key when one is set (the Claude Code plugin's `api_key` setting, then
+`DREX_API_KEY`), else the tokens of a device sign-in.
 
 `login.py` signs in once with the console's device flow (RFC 8628, docs/oauth.md "Sign in from an integration" in
 the drex repository), as the console's first-party client `drex-command-gate`, which every install shares and the
@@ -37,6 +38,9 @@ SCOPE = "inference"
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 EARLY_S = 60.0  # an access token this close to its expiry is renewed before it is sent
 LOGIN_COMMAND = "/drex:guard-login"  # how the person signs in; check.py sets it for the agent that runs the gate
+# An API key, first found wins: the Claude Code plugin's `api_key` setting, which Claude Code keeps in its credential
+# store and exports to hook processes only, then DREX_API_KEY from the environment, which every agent can use.
+API_KEY_SOURCES = ("CLAUDE_PLUGIN_OPTION_API_KEY", "DREX_API_KEY")
 
 
 def config_home() -> Path:
@@ -136,14 +140,15 @@ def bearer(deadline: float, store: Optional[Store] = None, rejected: Optional[st
     """The credential to send and where it came from (`api_key` or `sign_in`). `Unavailable` when there is none, or
     when the console did not renew the sign-in. `rejected` is an access token Drex just refused, renewed even though
     it has not expired."""
-    key = os.environ.get("DREX_API_KEY", "").strip()
-    if key:
-        return key, "api_key"
+    for name in API_KEY_SOURCES:
+        key = os.environ.get(name, "").strip()
+        if key:
+            return key, "api_key"
     store = store or Store()
     saved = store.read()
     if saved is None:
         raise Unavailable(
-            f"the gate is not signed in to Drex; set DREX_API_KEY or run {LOGIN_COMMAND}", code="signed_out"
+            f"the gate is not signed in to Drex; set an API key or run {LOGIN_COMMAND}", code="signed_out"
         )
     if _usable(saved, rejected):
         return saved["access_token"], "sign_in"

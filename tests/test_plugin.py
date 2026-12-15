@@ -87,6 +87,19 @@ class PluginTests(unittest.TestCase):
             self.assertNotIn("DO_NOT_ECHO", result.stdout)
             self.assertEqual(set(Path(folder).iterdir()), {script})
 
+    def test_each_command_pre_approves_only_its_own_script(self):
+        # The plugin directory refuses a broad grant such as Bash(python3:*) and checks only shell scripts. Each
+        # command runs its own script under scripts/, and its grant is a prefix of that one line, so the line runs
+        # without a prompt and any other call still asks.
+        for path in sorted((ROOT / "commands").glob("*.md")):
+            with self.subTest(command=path.name):
+                text = path.read_text()
+                grant = re.search(r"^allowed-tools: Bash\((.+):\*\)$", text, re.M)
+                self.assertIsNotNone(grant)
+                self.assertEqual(grant.group(1), f"sh ${{CLAUDE_PLUGIN_ROOT}}/scripts/{path.stem}.sh")
+                self.assertTrue((ROOT / "scripts" / f"{path.stem}.sh").is_file())
+                self.assertIn(f"\n{grant.group(1)} $ARGUMENTS\n", text)
+
     def test_manifest_and_hook_wiring(self):
         manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         option = manifest["userConfig"]["make_default"]
@@ -115,6 +128,10 @@ class PluginTests(unittest.TestCase):
         self.assertLessEqual(handler["timeout"], 15)
         # A hook that fails with onFailure "block" stops every Bash call, gate off included (CON-550).
         self.assertNotIn("onFailure", handler)
+        api_key = manifest["userConfig"]["api_key"]
+        # Kept in Claude Code's credential store, never in settings.json, and optional: the sign-in still works.
+        self.assertEqual((api_key["type"], api_key["sensitive"], api_key["required"]), ("string", True, False))
+        self.assertNotIn("default", api_key)
         done_gate = manifest["userConfig"]["done_gate"]
         self.assertEqual(done_gate["type"], "boolean")
         self.assertIs(done_gate["default"], False)
@@ -136,7 +153,7 @@ class PluginTests(unittest.TestCase):
         plugin, = market["plugins"]
         self.assertEqual(plugin["name"], manifest["name"])
         self.assertEqual(plugin["source"], "./")
-        self.assertEqual(manifest["version"], "0.14.2")
+        self.assertEqual(manifest["version"], "0.15.0")
         self.assertEqual(manifest["repository"], "https://github.com/nace-ai/drex-agent-skills")
 
     def test_cursor_manifest_ships_the_skills_and_nothing_claude_only(self):
