@@ -1,6 +1,6 @@
 {
   "name": "@nace-ai/drex-skill-scan",
-  "version": "0.14.2",
+  "version": "0.15.0",
   "description": "Check an agent skill or an MCP server's tools with Drex before you install them: does it download and run a program, send data off the machine, or hold hidden instructions?",
   "license": "MIT",
   "repository": {

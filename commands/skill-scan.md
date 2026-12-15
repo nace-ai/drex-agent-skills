@@ -1,13 +1,13 @@
 ---
 description: Check a skill, or an MCP server's tool list, with Drex before you install it
 argument-hint: "<skill directory | SKILL.md | tools.json> ..."
-allowed-tools: Bash(python3:*)
+allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/skill-scan.sh:*)
 ---
 
 Run this command with the Bash tool, exactly as written, and nothing else:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/guardrails/skill_scan.py" $ARGUMENTS
+sh ${CLAUDE_PLUGIN_ROOT}/scripts/skill-scan.sh $ARGUMENTS
 ```
 
 It asks Drex three questions about each skill or MCP tool: does it download and run a program from an unvetted

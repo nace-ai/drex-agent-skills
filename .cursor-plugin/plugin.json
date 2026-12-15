@@ -1,7 +1,7 @@
 {
   "name": "drex",
   "displayName": "Drex",
-  "version": "0.14.2",
+  "version": "0.15.0",
   "description": "Teach your agent to design and call Drex decisions (typed yes/no, choice and score questions with calibrated probabilities) for routing, classification, ranking, guardrails and verification, and to scan a repository for the places Drex fits.",
   "author": {
     "name": "Nace AI"
