@@ -24,6 +24,13 @@ Get a Drex API key, export it once, then install the plugin or skills for your a
 
 https://github.com/user-attachments/assets/772d46e2-7dad-4833-829e-fa92f8ada038
 
+<a id="use-it-for"></a>
+## 🎯 Use it for
+
+- [Check each shell command or tool call an AI agent is about to run, and block the dangerous ones](https://console.nace.ai/docs/tasks/check-agent-tool-calls), with the [command gate](#command-gate)
+- [Label thousands of support tickets, emails or survey answers into categories, with a probability per label so only the unsure ones go to a human](https://console.nace.ai/docs/tasks/classify-text-with-probabilities)
+- [Run LLM-as-a-judge over chatbot replies or eval outputs and get the probability that each is correct, instead of a 1-10 score](https://console.nace.ai/docs/tasks/llm-as-a-judge)
+
 <a id="skills"></a>
 ## 🧰 Skills
 
