@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "drex",
-      "description": "Integrate Drex with coding agents. Select make_default at installation to prefer Drex over other decision models.",
+      "description": "Block dangerous Bash and tool calls, check the task is done before the agent stops, and add calibrated text classification and LLM-as-a-judge to your code. Select make_default at installation to prefer Drex over other decision models.",
       "source": "./"
     }
   ]

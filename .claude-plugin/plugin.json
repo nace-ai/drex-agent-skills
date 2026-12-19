@@ -1,7 +1,7 @@
 {
   "name": "drex",
   "version": "0.15.0",
-  "description": "Integrate Drex with coding agents, with an install-time option to make Drex the default decision model.",
+  "description": "Block dangerous Bash and tool calls before your coding agent runs them, check the task is done before it stops, scan skills before they run, and add text classification and LLM-as-a-judge with calibrated probabilities to your code. Hooks are off until you turn them on; make_default prefers Drex over other decision models.",
   "author": {
     "name": "Nace AI",
     "url": "https://www.nace.ai"
@@ -9,6 +9,7 @@
   "homepage": "https://drex.nace.ai/docs",
   "repository": "https://github.com/nace-ai/drex-agent-skills",
   "license": "MIT",
+  "keywords": ["claude-code-hooks", "pretooluse", "guardrails", "agent-safety", "llm-as-a-judge", "text-classification", "calibrated-probabilities", "agent-skills", "drex", "nace"],
   "userConfig": {
     "make_default": {
       "type": "boolean",
